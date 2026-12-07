@@ -1,4 +1,4 @@
-"""Generate 3-page A3 landscape visual installation, wiring, and hardware detail diagram for R4 COB wing lighting."""
+"""Generate 2-page A3 landscape visual installation and wiring diagram for 12V 8mm WS2815 wing lighting."""
 from pathlib import Path
 import html
 import json
@@ -12,12 +12,11 @@ ink = '#182128'
 muted = '#4e6673'
 cyan = '#229da2'
 cyan_dark = '#147780'
-cyan_bright = '#34c9d4'
 orange = '#c86424'
-amber = '#f2b129'
 red = '#d14334'
 green = '#2e8b57'
 blue = '#2b6cb0'
+purple = '#7c3aed'
 card_bg = '#f6f8fa'
 border = '#c7d3db'
 
@@ -39,7 +38,6 @@ CHANNEL_XZ = [
     (-2.85, 15.00),
 ]
 
-# 2020 T-slot profile matching 一体装配_R4.FCMacro
 slot = [(-10, -10), (-3.1, -10), (-3.1, -8), (-5.5, -8), (-5.5, -6.4), (-3.3, -4), (3.3, -4), (5.5, -6.4), (5.5, -8), (3.1, -8), (3.1, -10)]
 PROF_2020 = []
 for k in range(4):
@@ -48,7 +46,6 @@ for k in range(4):
         for _ in range(k):
             px, py = -py, px
         PROF_2020.append((px, py))
-
 
 a = []
 
@@ -59,21 +56,22 @@ def new_page(title, num):
         '<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297">',
         '<rect width="420" height="297" fill="white"/>',
     ]
-    text(15, 16, title, 7.0, ink, bold=True)
-    line(15, 22, 405, 22, muted, w=0.30)
-    line(15, 281, 405, 281, muted, w=0.30)
-    text(15, 288, 'IIDX LIGHTNING MODEL R4  ·  侧翼 8mm COB 灯带卡槽安装、12 件全免焊电路与 YD-RP2040 固件调试总览', 3.5, muted)
-    text(405, 288, f'装机实操指南  ·  {num} / 3', 3.5, muted, 'end')
+    text(15, 15.5, title, 6.6, ink, bold=True)
+    line(15, 20.5, 405, 20.5, muted, w=0.30)
+    line(15, 282, 405, 282, muted, w=0.30)
+    text(15, 288.5, 'IIDX LIGHTNING MODEL R4  ·  12V 8mm WS2815 幻彩灯带卡槽安装 · 极简免焊电路与 YD-RP2040 固件调试', 3.4, muted)
+    text(405, 288.5, f'装机实操指南  ·  {num} / 2', 3.4, muted, 'end')
 
 
 def write_svg(num):
     (D / f'安装图解_{num}.svg').write_text(''.join(a) + '</svg>')
 
 
-def text(x, y, s, size=4.0, color=ink, align='start', bold=False):
+def text(x, y, s, size=4.0, color=ink, align='start', bold=False, halo=False):
+    st = ' style="paint-order:stroke;stroke:#ffffff;stroke-width:1.4px;stroke-linejoin:round"' if halo else ''
     a.append(
         f'<text x="{x:.3f}" y="{y:.3f}" font-family="Noto Sans CJK SC" font-size="{size}" '
-        f'fill="{color}" text-anchor="{align}" font-weight="{700 if bold else 400}">{html.escape(s)}</text>'
+        f'fill="{color}" text-anchor="{align}" font-weight="{700 if bold else 400}"{st}>{html.escape(s)}</text>'
     )
 
 
@@ -124,19 +122,28 @@ def path_rings(rings, xf_fn, fill, stroke='none', w=0.0):
         a.append(f'<path d="{" ".join(parts)}" fill="{fill}" fill-rule="evenodd" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="round"/>')
 
 
-# ==============================================================================
-# PAGE 1: Mechanical Mounting of 8mm COB Strip onto 4mm PMMA Wing
-# ==============================================================================
-new_page('侧翼灯带怎么安装固定到亚克力发光板上？（三步卡装说明）', 1)
+def ortho_wire(pts, col, w=0.55, dash='', dot_start=False, dot_end=False):
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        line(x1, y1, x2, y2, col, w=w, dash=dash)
+    if dot_start:
+        circle(pts[0][0], pts[0][1], max(0.55, w * 0.9), col, col, 0.1)
+    if dot_end:
+        circle(pts[-1][0], pts[-1][1], max(0.55, w * 0.9), col, col, 0.1)
 
-rrect(15, 26, 390, 27, '#edf7f8', cyan_dark, sw=0.55, rx=3)
-text(21, 33.5, '核心安装原理（别把灯带直接往亚克力正反面贴！）', 4.6, cyan_dark, bold=True)
-text(21, 40.5, '1. 撕开 8mm COB 灯带背后的 3M 胶，【贴进黑色 3D 打印卡槽 C 的内底】；发光黄条朝外，就像手电筒装进灯筒里。', 3.7, ink)
-text(21, 47.0, '2. 把装好灯带的卡槽从亚克力靠 5 孔的长直边（x=60 钻石抛光面）一推卡紧：灯带正好对着 4mm 板厚灌光，外侧黑墙顺便把刺眼侧面漏光全部遮死。', 3.7, ink)
 
-rrect(15, 58, 195, 217, '#fafcfd', border, sw=0.35, rx=3)
-text(22, 67, '① 真实比例 4∶1 断面结构图（从翼板顶/底朝里剖视）', 4.5, ink, bold=True)
-text(22, 73.5, '严格贴合现有 V43 框架 3mm 间隙：卡槽不碰 2020 后梁，也不挡 M5 安装螺丝！', 3.4, muted)
+# ==============================================================================
+# PAGE 1: Mechanical Mounting of 8mm WS2815 Strip onto 4mm PMMA Wing
+# ==============================================================================
+new_page('侧翼灯带怎么装进遮光卡槽 C？（2 条 2m 裸板 WS2815 免焊剪尾安装图）', 1)
+
+rrect(15, 25, 390, 27, '#edf7f8', cyan_dark, sw=0.55, rx=3)
+text(21, 32.5, '核心安装原理（别把灯带直接往亚克力正反面贴！）', 4.6, cyan_dark, bold=True)
+text(21, 39.5, '1. 买 2 条独立的 2m「12V · 8mm 宽 · 96灯/米 3535 WS2815 裸板」，撕开背胶贴进黑色遮光卡槽 C 内底；直接保留原厂底端焊好的进线头，全程零焊接！', 3.55, ink)
+text(21, 46.0, '2. 顶部超出 1062.5mm（102 颗灯珠）的尾巴沿铜点直接剪掉；将整条卡槽从亚克力 x=60 钻石抛光面一推卡紧，120° 发光面正好对着 4mm 板厚灌光。', 3.55, ink)
+
+rrect(15, 57, 195, 219, '#fafcfd', border, sw=0.35, rx=3)
+text(22, 66, '① 真实比例 4∶1 断面结构图（从翼板顶/底朝里剖视）', 4.5, ink, bold=True)
+text(22, 72.5, '严格贴合现有 V43 框架 3mm 间隙：8mm 裸板恰好放进 8.4mm 内槽，不碰型材与螺丝！', 3.3, muted)
 
 k = 3.85
 ox = 115.0
@@ -181,12 +188,12 @@ rrect(tx1, ty1, tx2 - tx1, ty2 - ty1, red, red, 0.2, rx=0.2)
 px1, py1 = cs_pt(-1.55, 55.9)
 px2, py2 = cs_pt(6.45, 54.7)
 rrect(px1, py1, px2 - px1, py2 - py1, '#eef2f5', '#6c7a84', 0.25, rx=0.2)
-lx1, ly1 = cs_pt(0.45, 57.1)
-lx2, ly2 = cs_pt(4.45, 55.9)
-rrect(lx1, ly1, lx2 - lx1, ly2 - ly1, '#f7cf39', orange, 0.3, rx=0.5)
+lx1, ly1 = cs_pt(0.70, 57.5)
+lx2, ly2 = cs_pt(4.20, 55.9)
+rrect(lx1, ly1, lx2 - lx1, ly2 - ly1, '#f7cf39', orange, 0.3, rx=0.4)
 
-for ray_x, tx_top in [(1.0, 0.5), (2.2, 2.0), (3.4, 3.5)]:
-    x_s, y_s = cs_pt(ray_x, 57.4)
+for ray_x, tx_top in [(1.2, 0.5), (2.4, 2.0), (3.6, 3.5)]:
+    x_s, y_s = cs_pt(ray_x, 57.7)
     x_e, y_e = cs_pt(tx_top, 63.0)
     line(x_s, y_s, x_e, y_e, '#f29f05', w=0.50)
     poly([(x_e, y_e - 1.1), (x_e - 0.8, y_e + 0.7), (x_e + 0.8, y_e + 0.7)], '#f29f05', '#f29f05', w=0.1)
@@ -200,8 +207,8 @@ line(ox - 5.5 * k, cs_pt(0, 60.2)[1], cs_pt(-3.0, 60.2)[0], cs_pt(0, 60.2)[1], c
 text(ox - 5.8 * k, cs_pt(0, 53.5)[1], '3M 背胶贴卡槽内底', 3.25, red, 'end', bold=True)
 line(ox - 5.5 * k, cs_pt(0, 54.5)[1], cs_pt(-1.55, 54.5)[0], cs_pt(0, 54.5)[1], red, w=0.35)
 
-text(ox + 9.0 * k, cs_pt(0, 55.6)[1], '8mm 宽 COB 裸板灯带', 3.25, ink, bold=True)
-text(ox + 9.0 * k, cs_pt(0, 52.3)[1], '(3.5mm 黄条正对 4mm 板厚)', 2.95, orange)
+text(ox + 9.0 * k, cs_pt(0, 55.6)[1], '8mm WS2815 裸板 (3535)', 3.2, ink, bold=True)
+text(ox + 9.0 * k, cs_pt(0, 52.3)[1], '(120° 聚光正对 4mm 板厚)', 2.95, orange)
 line(cs_pt(6.45, 55.2)[0], cs_pt(0, 55.2)[1], ox + 8.7 * k, cs_pt(0, 55.2)[1], ink, w=0.35)
 
 text(ox + 9.0 * k, cs_pt(0, 61.3)[1], 'x=60 钻石抛光面止位台', 3.25, orange, bold=True)
@@ -212,14 +219,14 @@ text(ox + 9.0 * k, cs_pt(0, 67.5)[1], '弹性双唇抓紧 4mm 亚克力', 3.25, 
 text(ox + 9.0 * k, cs_pt(0, 64.5)[1], '(卡深 7.5mm · 黑墙挡漏光)', 2.95, muted)
 line(cs_pt(5.85, 65.5)[0], cs_pt(0, 65.5)[1], ox + 8.7 * k, cs_pt(0, 65.5)[1], ink, w=0.35)
 
-dim_h(cs_pt(-2.85, 48.0)[0], cs_pt(7.95, 48.0)[0], cs_pt(0, 48.5)[1], '卡槽总宽 10.80 mm', col=ink, text_y=cs_pt(0, 45.2)[1])
+dim_h(cs_pt(-2.85, 48.0)[0], cs_pt(7.95, 48.0)[0], cs_pt(0, 48.5)[1], '卡槽总宽 10.80 mm（内槽 8.4 mm）', col=ink, text_y=cs_pt(0, 45.2)[1])
 dim_v(cs_pt(-2.85, 52.5)[0] - 3.5, cs_pt(0, 67.5)[1], cs_pt(0, 52.5)[1], '高 15 mm', col=ink, tx_off=-2.0, align='end')
 
-text(22, 268, '打印提示：C_侧翼灯带遮光卡槽_8件.stl（每根 270mm）背面平贴热床，建议哑光黑 PETG 零支撑打印。', 3.15, cyan_dark, bold=True)
+text(22, 268, '打印提示：C_侧翼灯带遮光卡槽_8件.stl（每根 270mm）背面平贴热床，哑光黑 PETG 零支撑打印即可直接适配！', 3.05, cyan_dark, bold=True)
 
-rrect(218, 58, 187, 132, '#fafcfd', border, sw=0.35, rx=3)
-text(225, 67, '② 整翼后侧排灯位置（单翼 4 根 270mm 卡槽＋下端出线）', 4.5, ink, bold=True)
-text(225, 73.5, '有效直边总长 1197 mm：4 根卡槽覆盖 y=45..1125 mm，整条贴 17 格 COB（1062.5 mm）。', 3.35, muted)
+rrect(218, 57, 187, 133, '#fafcfd', border, sw=0.35, rx=3)
+text(225, 66, '② 整翼后侧排灯位置（4 根 270mm 卡槽＋底端原厂头出线）', 4.35, ink, bold=True)
+text(225, 72.5, '有效直边总长 1197 mm：4 根卡槽覆盖 y=45..1125 mm，贴入 102 颗 WS2815（1062.5 mm）。', 3.25, muted)
 
 kw = 0.068
 wx0 = 252.0
@@ -250,565 +257,350 @@ for seg in range(4):
 sx1, sy_t = wpt(55.5, 1107.5)
 sx2, sy_b = wpt(58.5, 45.0)
 rrect(sx1, sy_t, sx2 - sx1, sy_b - sy_t, '#f7cf39', orange, 0.15, rx=0.1)
-px1, py_t = wpt(52.0, 45.0)
-px2, py_b = wpt(66.0, 25.0)
-rrect(px1, py_t, px2 - px1, py_b - py_t, '#ffffff', ink, 0.35, rx=0.3)
-line(*wpt(59.0, 25.0), *wpt(59.0, -55.0), blue, w=0.60)
-line(*wpt(57.5, 25.0), *wpt(57.5, -55.0), red, w=0.50)
-line(*wpt(60.5, 25.0), *wpt(60.5, -55.0), green, w=0.50)
+# Bottom factory soldered lead exit
+line(*wpt(59.0, 45.0), *wpt(59.0, -55.0), green, w=0.65)
+line(*wpt(57.2, 45.0), *wpt(57.2, -55.0), orange, w=0.55)
+line(*wpt(60.8, 45.0), *wpt(60.8, -55.0), ink, w=0.55)
 
 lx_lbl = 292.0
 text(lx_lbl, 91.0, '• 4 根卡槽 C（各 270 mm）顺排', 3.4, ink, bold=True)
-text(lx_lbl, 96.5, '  共 1080 mm；先拼成整条再一起贴', 3.1, muted)
-text(lx_lbl, 102.0, '  入一整条 1062.5 mm（17 格）COB', 3.1, muted)
+text(lx_lbl, 96.5, '  先用背胶粘上 102 颗（1062.5mm）', 3.1, muted)
+text(lx_lbl, 102.0, '  WS2815，顶部多出的尾巴直接剪掉', 3.1, muted)
 line(wpt(67.5, 1060.0)[0], 93.0, lx_lbl - 2.0, 93.0, ink, w=0.3)
 
-text(lx_lbl, 119.0, '• 下端留空夹「4PIN-8mm 穿刺水晶头」', 3.4, orange, bold=True)
-text(lx_lbl, 124.5, '  从剪刀口铜点夹死，完全不用焊锡', 3.1, muted)
-text(lx_lbl, 130.0, '  四色引线从翼底角直接引入桌面/机箱', 3.1, muted)
-line(wpt(66.0, 35.0)[0], wpt(66.0, 35.0)[1], lx_lbl - 2.0, 120.0, orange, w=0.35)
+text(lx_lbl, 119.0, '• 底端直接用「出厂原焊头线」进 DF', 3.4, green, bold=True)
+text(lx_lbl, 124.5, '  方向箭头朝上（信号从底角流入！）', 3.1, ink, bold=True)
+text(lx_lbl, 130.0, '  彻底省掉水晶头，0 焊点！', 3.1, muted)
+line(wpt(66.0, 35.0)[0], wpt(66.0, 35.0)[1], lx_lbl - 2.0, 120.0, green, w=0.35)
 
 text(lx_lbl, 148.0, '• 防滑小技巧（可选）', 3.4, cyan_dark, bold=True)
 text(lx_lbl, 153.5, '  卡槽夹紧力已够；若常搬动机器，', 3.1, muted)
-text(lx_lbl, 159.0, '  两端头顺便缠一圈黑色电工胶带更稳', 3.1, muted)
+text(lx_lbl, 159.0, '  两端头缠一圈黑色电工胶带更稳', 3.1, muted)
 
-text(225, 184.5, '剪裁注意：COB 灯带每 62.5 mm 有一道铜点剪刀口，务必严格沿金线中线剪断！', 3.15, red, bold=True)
+text(225, 184.5, '剪裁注意：96灯/米 WS2815 每颗（10.42mm）都有铜盘剪口，在箭头末端剪断不影响前段亮灯！', 3.05, red, bold=True)
 
-rrect(218, 195, 187, 80, '#fafcfd', border, sw=0.35, rx=3)
-text(225, 204, '③ 「3 米一卷 COB 灯带」裁剪分配 ＋ 试光样片用法', 4.5, ink, bold=True)
+rrect(218, 195, 187, 81, '#fafcfd', border, sw=0.35, rx=3)
+text(225, 204, '③ 「两条 2 米 WS2815」剪尾用法 ＋ 280×120 试光样片', 4.35, ink, bold=True)
 
 bx0 = 226.0
 bw = 170.0
-by = 212.0
-bh = 9.0
-s1 = bw * (1062.5 / 3000.0)
-s2 = bw * (1062.5 / 3000.0)
-s3 = bw * (125.0 / 3000.0)
-s4 = bw - s1 - s2 - s3
-rrect(bx0, by, s1, bh, '#27a6b0', ink, 0.3, rx=0.5)
-text(bx0 + 0.5 * s1, by + 5.7, '左翼 1062.5mm (17格)', 3.0, 'white', 'middle', bold=True)
-rrect(bx0 + s1, by, s2, bh, '#187c86', ink, 0.3, rx=0.5)
-text(bx0 + s1 + 0.5 * s2, by + 5.7, '右翼 1062.5mm (17格)', 3.0, 'white', 'middle', bold=True)
-rrect(bx0 + s1 + s2, by, s3, bh, '#f29f05', ink, 0.3, rx=0.5)
-rrect(bx0 + s1 + s2 + s3, by, s4, bh, '#dfe7eb', ink, 0.3, rx=0.5)
-text(bx0 + s1 + s2 + s3 + 0.5 * s4, by + 5.7, '余料 ~750mm', 3.0, ink, 'middle')
-text(bx0 + s1 + s2 + 0.5 * s3, by + bh + 4.5, '先剪 125mm (2格) 测小样', 3.0, orange, 'middle', bold=True)
+by1 = 211.0
+by2 = 223.5
+bh = 8.5
+s_keep = bw * (1062.5 / 2000.0)
+s_tail = bw - s_keep
+s_c0 = bw * (125.0 / 2000.0)
 
-ks = 0.22
-sx_c, sy_c = 240.0, 262.0
+rrect(bx0, by1, s_keep, bh, '#27a6b0', ink, 0.3, rx=0.5)
+text(bx0 + 0.5 * s_keep, by1 + 5.5, '左翼用 102颗 (1062.5mm) · 保留出厂头', 2.8, 'white', 'middle', bold=True)
+rrect(bx0 + s_keep, by1, s_tail, bh, '#dfe7eb', ink, 0.3, rx=0.5)
+text(bx0 + s_keep + 0.5 * s_tail, by1 + 5.5, '剪下尾料 937.5mm', 2.75, muted, 'middle')
+
+rrect(bx0, by2, s_keep, bh, '#187c86', ink, 0.3, rx=0.5)
+text(bx0 + 0.5 * s_keep, by2 + 5.5, '右翼用 102颗 (1062.5mm) · 保留出厂头', 2.8, 'white', 'middle', bold=True)
+rrect(bx0 + s_keep, by2, s_c0, bh, '#f29f05', ink, 0.3, rx=0.5)
+rrect(bx0 + s_keep + s_c0, by2, s_tail - s_c0, bh, '#dfe7eb', ink, 0.3, rx=0.5)
+text(bx0 + s_keep + s_c0 + 0.5 * (s_tail - s_c0), by2 + 5.5, '余料 ~812mm (含125mm小样)', 2.5, ink, 'middle')
+
+ks = 0.21
+sx_c, sy_c = 240.0, 265.0
 rrect(sx_c, sy_c - 120 * ks, 280 * ks, 120 * ks, '#e6ecee', ink, 0.35, rx=0.3)
 rrect(sx_c - 6.0 * ks, sy_c - 118 * ks, 13.5 * ks, 116 * ks, '#2b363e', ink, 0.3, rx=0.2)
 rrect(sx_c - 4.0 * ks, sy_c - 116 * ks, 3.0 * ks, 112 * ks, '#f7cf39', orange, 0.15, rx=0.1)
-line(sx_c - 2.5 * ks, sy_c - 2 * ks, sx_c - 2.5 * ks, sy_c + 12 * ks, blue, w=0.55)
-text(sx_c + 280 * ks + 6.0, 240.0, '收到寄回的 280×120 试光样片后：', 3.4, ink, bold=True)
-text(sx_c + 280 * ks + 6.0, 246.0, '1. 剪 125 mm（2 格）COB，粘进 C0_试光样片灯槽_1件.stl；', 3.15, muted)
-text(sx_c + 280 * ks + 6.0, 251.5, '2. 直接卡在样片左端 120mm 抛光边，接上桌面的 Pico+驱动测试；', 3.15, muted)
-text(sx_c + 280 * ks + 6.0, 257.0, '3. 关灯看实心 beatmania 字标是否均匀、右边 4.5mm 线够不够亮！', 3.15, cyan_dark, bold=True)
+text(sx_c + 280 * ks + 6.0, 244.0, '桌面先测（不用等剪尾巴也能测！）：', 3.3, ink, bold=True)
+text(sx_c + 280 * ks + 6.0, 250.0, '• 还没剪尾巴前就能先把整条 2m 灯带接上 RP2040 + 电源试光；', 3.0, muted)
+text(sx_c + 280 * ks + 6.0, 255.5, '• 剪完后可拿其中一段 12 颗 (125mm) 尾料焊线进 C0 测 280×120 样片，', 3.0, muted)
+text(sx_c + 280 * ks + 6.0, 261.0, '  或者直接先把一整条 1062.5mm 卡边上用 USR 7 档看 280×120 样片！', 3.0, cyan_dark, bold=True)
 
 write_svg(1)
 
+
 # ==============================================================================
-# PAGE 2: Corrected 12-Item Solderless Cart Wiring Diagram (3P D4184 + SPL-82 + 2A Fuse)
+# PAGE 2: Ultra-Clean WS2815 End-to-End Wiring Schematic + Pinout & Firmware
 # ==============================================================================
-new_page('已购 12 件电路组装总图（D4184 三孔端子 ＋ SPL-82 跨接桥 ＋ 2A 带线保险座）', 2)
+new_page('WS2815 极简免焊 End-to-End 接线总图（含 SN74LV4T125 5V 电平转换 · 0 焊点）', 2)
 
-# Top 3-Rule Warning Banner
-rrect(15, 25, 390, 22, '#fff5f3', red, sw=0.55, rx=3)
-text(20, 32.8, '【注意】接线前三大防呆铁律：① 优信 D4184 蓝端子三孔（+ / LOAD / -）必须全接满（「+」必须接 +12V，否则光耦不通、完全不亮！）；', 3.65, red, bold=True)
-text(20, 39.2, '② 本画 SPL-82 内部左右隔离，每只须做【7cm U形跨接桥】且红黑分盒；③ 认清 COB 焊盘【+12V】印字再接进水晶头，不要盲背四色线顺序！', 3.35, ink, bold=True)
-text(20, 44.5, '注：优信 D4184 默认贴片已焊、3P/2P 端子散装——手头有电烙铁先焊好端子再上电；若尚未付款不想焊接，可直接换购“已焊好 4P 端子款 D4184”。', 2.95, muted)
-
-# 1. PC & YD-RP2040 Block (Top-Left: x=15..124, y=51..145)
-rrect(15, 51, 109, 94, card_bg, cyan_dark, sw=0.5, rx=3)
-text(69.5, 58.5, '1. 主控板（优信 YD-RP2040 Type-C）', 3.85, cyan_dark, 'middle', bold=True)
-rrect(20, 64, 24, 24, '#dde5ea', ink, 0.35, rx=2)
-text(32, 72.5, '游戏电脑', 3.2, ink, 'middle', bold=True)
-text(32, 78.0, 'spicecfg', 2.8, muted, 'middle')
-text(32, 83.0, 'Lights', 2.7, muted, 'middle')
-
-line(44, 76, 56, 76, ink, w=0.9)
-text(50, 73.5, 'Type-C', 2.6, ink, 'middle', bold=True)
-
-rrect(56, 62, 63, 79, '#1f6f4a', '#103b27', 0.45, rx=2.5)
-text(74.5, 69.5, 'RP2040 Type-C', 3.1, 'white', 'middle', bold=True)
-text(74.5, 74.8, '已焊排针 (优信)', 2.7, '#c7f5dc', 'middle')
-text(74.5, 81.0, '拷入 boot.py', 2.75, '#fff2a6', 'middle', bold=True)
-text(74.5, 86.0, '与 code.py', 2.75, '#fff2a6', 'middle', bold=True)
-text(74.5, 92.5, 'USR 键 (GP24)', 2.55, '#d5f5ff', 'middle', bold=True)
-text(74.5, 97.2, '免电脑切 8 档', 2.45, '#d5f5ff', 'middle')
-text(74.5, 104.5, '蓝灯 GP25 心跳', 2.45, '#b8f0cf', 'middle')
-text(74.5, 113.0, '12 根母对母', 2.55, 'white', 'middle', bold=True)
-text(74.5, 118.0, '杜邦线直插', 2.55, 'white', 'middle')
-
-pins_txt = [
-    ('Pin4 GP2 (左R)', red),
-    ('Pin5 GP3 (左G)', green),
-    ('Pin6 GP4 (左B)', blue),
-    ('Pin7 GP5 (右R)', red),
-    ('Pin9 GP6 (右G)', green),
-    ('Pin10 GP7 (右B)', blue),
-    ('6× GND (Pin3..28)', '#333d45'),
+# Top Legend Strip (y=22.5..31.5)
+rrect(15, 22.5, 390, 9.0, '#f4f7f9', border, sw=0.35, rx=1.8)
+leg = [
+    (20, red, '', 0.85, '+12V 红线 (DC ➔ SPL-82)'),
+    (88, orange, '', 0.85, '+12V 经 2A 保险进灯带'),
+    (158, ink, '', 0.85, 'GND 黑线 (电源/灯带/RP2040/4T125 共地)'),
+    (266, purple, '', 0.70, 'USB 5V VBUS (仅给4T125)'),
+    (340, green, '', 0.70, '左翼 DI'),
+    (374, blue, '', 0.70, '右翼 DI'),
 ]
-for idx, (ptxt, pcol) in enumerate(pins_txt):
-    py = 96.0 + idx * 6.0
-    rrect(94, py - 2.3, 27, 4.6, '#f6f8fa', pcol, 0.35, rx=1.0)
-    text(107.5, py + 0.95, ptxt, 2.45, pcol, 'middle', bold=True)
+for lx, lcol, ldash, lw, ltxt in leg:
+    line(lx, 27.0, lx + 7.5, 27.0, lcol, w=lw, dash=ldash)
+    text(lx + 9.2, 28.0, ltxt, 2.35, ink, bold=True)
 
-# 2. 12V Power Supply & Two SPL-82 Splitters (Bottom-Left: x=15..124, y=150..275)
-rrect(15, 150, 109, 125, card_bg, orange, sw=0.5, rx=3)
-text(69.5, 157.5, '2. 百鼎 12V 电源 ＋ 两只 SPL-82 分线器', 3.7, orange, 'middle', bold=True)
+# ------------------------------------------------------------------------------
+# TOP SCHEMATIC AREA (y=34..188)
+# ------------------------------------------------------------------------------
+# 1. Top-Left: PC + YD-RP2040 (x=15..140, y=34..111)
+rrect(15, 34, 125, 77, '#f4fafb', cyan_dark, sw=0.45, rx=2.5)
+text(20, 40.5, '1. 电脑 ＋ YD-RP2040（放手台正后方）', 3.2, cyan_dark, bold=True)
 
-rrect(20, 162, 39, 23, '#2e3840', ink, 0.4, rx=2)
-text(39.5, 170.5, '百鼎 12V 5A', 3.15, 'white', 'middle', bold=True)
-text(39.5, 176.0, '3C 认证 60W', 2.65, '#c7d3db', 'middle')
-text(39.5, 181.2, '插 220V 排插', 2.55, '#f7cf39', 'middle')
+rrect(19, 51, 24, 24, '#e5edf2', muted, 0.35, rx=1.8)
+text(31.0, 60.2, '游戏电脑', 2.7, ink, 'middle', bold=True)
+text(31.0, 65.8, 'spicecfg', 2.3, muted, 'middle')
+text(31.0, 70.5, '→ Lights', 2.3, muted, 'middle')
+line(43, 63, 50, 63, ink, w=0.8)
+text(46.5, 60.2, 'USB', 1.9, ink, 'middle', bold=True)
 
-rrect(68, 163, 50, 21, '#ffffff', ink, 0.35, rx=2)
-text(93, 171.0, 'DC 5.5×2.1 母头', 2.95, ink, 'middle', bold=True)
-text(93, 176.8, '0.75平 30cm (红/黑)', 2.55, muted, 'middle')
-line(59, 173.5, 68, 173.5, ink, w=1.0)
+rrect(50, 45, 45, 62, '#1b6b46', '#0d3d27', 0.45, rx=2.0)
+text(72.5, 52.5, 'YD-RP2040', 2.85, 'white', 'middle', bold=True)
+text(72.5, 58.2, '仅 USB 5V 供电', 2.25, '#c7f5dc', 'middle')
+text(72.5, 63.4, '内置 neopixel', 2.2, '#fff2a6', 'middle', bold=True)
+rrect(53.5, 68.5, 38, 22, '#6b1d19', '#ffb3ad', 0.3, rx=1.2)
+text(72.5, 75.0, '[禁] 严禁接 +12V!', 2.1, '#ffd6d3', 'middle', bold=True)
+text(72.5, 80.5, 'VBUS 仅给 4T125', 2.05, '#fff2a6', 'middle', bold=True)
+text(72.5, 86.2, '3V3 / VSYS 全空', 2.05, '#ffd6d3', 'middle', bold=True)
+text(72.5, 100.2, '共插 7 根杜邦线', 2.25, '#b8f0cf', 'middle', bold=True)
 
-# Splitter 1: +12V Red ONLY + 7cm Bridge
-rrect(20, 192, 99, 38, '#fff7f5', red, 0.45, rx=2)
-text(69.5, 199.0, '1 号 SPL-82（+12V 红专块 · 只接红线）', 2.95, red, 'middle', bold=True)
-text(69.5, 205.0, '顶左=DC红线  |  顶右 ↔ 底1 = 7cm 红跨接桥', 2.6, ink, 'middle', bold=True)
-text(69.5, 211.0, '底2➔2A保险➔左+12V   底5➔2A保险➔右+12V', 2.45, orange, 'middle', bold=True)
-text(69.5, 217.0, '底3/4/6/7/8 ➔ 六块 D4184「+」(其中底4拧合#2+#3)', 2.45, red, 'middle')
-text(69.5, 223.2, '[禁] 此盒严禁接入任何 DC 电源负黑线！', 2.45, red, 'middle', bold=True)
+# 5 Right-Side Output Pin Tabs cleanly aligned to SN74LV4T125 & SPL-82
+rrect(99, 44.5, 37.5, 7.6, '#f6f0ff', purple, 0.38, rx=1.0)
+text(117.8, 49.6, 'Pin40 VBUS(5V)', 2.15, purple, 'middle', bold=True)
 
-# Splitter 2: -12V Black ONLY + 7cm Bridge
-rrect(20, 234, 99, 36, '#f2f4f6', ink, 0.45, rx=2)
-text(69.5, 241.0, '2 号 SPL-82（-12V 黑专块 · 只接黑线）', 2.95, ink, 'middle', bold=True)
-text(69.5, 247.0, '顶左=DC黑线  |  顶右 ↔ 底1 = 7cm 黑跨接桥', 2.6, ink, 'middle', bold=True)
-text(69.5, 253.0, '底2/3/4/5/6/7 ➔ 六块 D4184「-」(20cm 黑线×6)', 2.55, ink, 'middle')
-text(69.5, 259.0, '底8 空置不用；与电脑 USB 完全隔离', 2.45, muted, 'middle')
-text(69.5, 265.0, '[禁] 此盒严禁接入任何红线！', 2.45, ink, 'middle', bold=True)
+rrect(99, 56.5, 37.5, 7.6, '#ffffff', green, 0.38, rx=1.0)
+text(117.8, 61.6, 'Pin4 · GP2', 2.25, green, 'middle', bold=True)
 
-# DC Red -> Splitter 1, DC Black -> Splitter 2 (routed cleanly outside box edge)
-line(86, 184, 86, 192, red, w=0.85)
-line(113, 184, 113, 188, ink, w=0.75)
-line(113, 188, 121, 188, ink, w=0.75)
-line(121, 188, 121, 240, ink, w=0.75)
-line(121, 240, 119, 240, ink, w=0.75)
+rrect(99, 68.5, 37.5, 7.6, '#ffffff', blue, 0.38, rx=1.0)
+text(117.8, 73.6, 'Pin5 · GP3', 2.25, blue, 'middle', bold=True)
 
-# 3. Center: 6 x D4184 Modules with 3P (+ / LOAD / -) Blue Screw Terminals
-rrect(138, 51, 134, 219, card_bg, border, sw=0.4, rx=3)
-text(205, 58.5, '3. 六路 D4184 光耦驱动（用 6 块 + 留 2 块备件）', 3.9, ink, 'middle', bold=True)
-text(205, 64.5, '左侧 2P 排针插杜邦线；右侧 3P 蓝端子看背面丝印【+ / LOAD / -】拧紧', 2.85, muted, 'middle')
+rrect(99, 80.5, 37.5, 7.6, '#f0f3f5', ink, 0.35, rx=1.0)
+text(117.8, 85.6, 'Pin8/13/18 GND', 2.1, ink, 'middle', bold=True)
 
-ch_specs = [
-    ('左翼 R 通道', 'GP2', red, '左 R-'),
-    ('左翼 G 通道', 'GP3', green, '左 G-'),
-    ('左翼 B 通道', 'GP4', blue, '左 B-'),
-    ('右翼 R 通道', 'GP5', red, '右 R-'),
-    ('右翼 G 通道', 'GP6', green, '右 G-'),
-    ('右翼 B 通道', 'GP7', blue, '右 B-'),
+rrect(99, 93.0, 37.5, 7.6, '#f0f3f5', ink, 0.35, rx=1.0)
+text(117.8, 98.1, 'Pin3 · GND(共地)', 2.05, ink, 'middle', bold=True)
+
+# 1.5 Top-Center: SN74LV4T125 Level Shifter Module (x=154..268, y=34..89)
+rrect(154, 34, 114, 55, '#f8f5ff', purple, sw=0.45, rx=2.5)
+text(211, 40.2, 'SN74LV4T125 5V 电平转换（已焊 7+7 排针）', 2.95, purple, 'middle', bold=True)
+
+# Inner PCB body (x=172..250, y=44..86)
+rrect(172, 44, 78, 42, '#23282e', ink, 0.38, rx=1.5)
+text(211, 49.5, 'VCC (右排顶脚 · 接5V)', 2.1, '#d8b4fe', 'middle', bold=True)
+text(211, 61.0, '1A (3.3V) ➔ 1Y (5.0V)', 2.25, '#86efac', 'middle', bold=True)
+text(211, 73.0, '2A (3.3V) ➔ 2Y (5.0V)', 2.25, '#93c5fd', 'middle', bold=True)
+text(211, 83.2, '1OE# + 2OE# + GND (左排3脚共接GND使能)', 1.95, '#fde68a', 'middle', bold=True)
+
+# Input pins (Left) -> Output pins (Right) on 4T125 card
+ortho_wire([(136.5, 48.3), (172, 48.3)], purple, w=0.65, dot_start=True, dot_end=True)
+ortho_wire([(136.5, 60.3), (172, 60.3)], green, w=0.70, dot_start=True, dot_end=True)
+ortho_wire([(136.5, 72.3), (172, 72.3)], blue, w=0.70, dot_start=True, dot_end=True)
+ortho_wire([(136.5, 84.3), (172, 84.3)], ink, w=0.65, dot_start=True, dot_end=True)
+text(163, 47.0, 'VCC', 1.9, purple, 'middle', bold=True)
+text(163, 59.0, '1A', 1.9, green, 'middle', bold=True)
+text(163, 71.0, '2A', 1.9, blue, 'middle', bold=True)
+text(163, 83.0, 'OE/G', 1.85, ink, 'middle', bold=True)
+text(259, 59.0, '1Y(5V)', 1.9, green, 'middle', bold=True)
+text(259, 71.0, '2Y(5V)', 1.9, blue, 'middle', bold=True)
+text(259, 48.5, 'LED1亮', 1.85, purple, 'middle', bold=True)
+text(259, 83.0, '3/4路空', 1.85, muted, 'middle')
+
+# 2. Bottom-Left: 220V + 12V 5A PSU + DC Pigtail (x=15..140, y=115..188)
+rrect(15, 115, 125, 73, '#fffaf3', orange, sw=0.45, rx=2.5)
+text(20, 121.5, '2. 百鼎 12V 5A 电源（60W · 已有）', 3.25, orange, bold=True)
+
+rrect(19, 128, 22, 22, '#eef2f5', muted, 0.35, rx=1.5)
+text(30, 138.0, '220V', 2.75, ink, 'middle', bold=True)
+text(30, 144.0, '排插', 2.35, muted, 'middle')
+line(41, 139, 47, 139, ink, w=0.8)
+
+rrect(47, 126, 40, 26, '#2c363e', ink, 0.4, rx=1.8)
+text(67, 137.0, '百鼎 12V 5A', 2.8, 'white', 'middle', bold=True)
+text(67, 144.5, '60W 足功率', 2.35, '#f7cf39', 'middle', bold=True)
+line(87, 139, 93, 139, ink, w=0.8)
+
+rrect(93, 127, 43, 24, '#ffffff', ink, 0.38, rx=1.8)
+text(114.5, 135.5, 'DC 5.5×2.1', 2.7, ink, 'middle', bold=True)
+text(114.5, 141.5, '母头 (0.75平)', 2.25, muted, 'middle')
+text(114.5, 147.2, '红+ / 黑-', 2.3, red, 'middle', bold=True)
+
+rrect(19, 156, 117, 27, '#ffffff', '#e4cfb2', 0.35, rx=1.5)
+text(23, 162.5, '• 仅用 1 只 SPL-82，且不用做 7cm 跨接桥！', 2.45, ink, bold=True)
+text(23, 169.0, '• 左橙柄全正极 (+12V)，右蓝柄全负极 (GND)，', 2.35, red, bold=True)
+text(23, 175.5, '  天然中间隔离墙防短路，卡扣一按 3 分钟接完。', 2.35, cyan_dark, bold=True)
+
+# 3. Center: Single SPL-82 + Dual 2A Inline Fuse Holders (x=154..274, y=97..188)
+rrect(154, 97, 120, 91, '#f8fafb', muted, sw=0.45, rx=2.5)
+text(214, 103.5, '3. 电源分线盒（只用 1 只 SPL-82）', 3.2, ink, 'middle', bold=True)
+
+# 顶左 & 顶右
+rrect(175, 113, 24, 8.5, '#f59e6b', ink, 0.3, rx=1.0)
+text(187, 118.8, '顶左 (+)', 2.35, ink, 'middle', bold=True)
+rrect(229, 113, 24, 8.5, '#7ab0e6', ink, 0.3, rx=1.0)
+text(241, 118.8, '顶右 (-)', 2.35, ink, 'middle', bold=True)
+
+# SPL-82 body
+rrect(159, 121.5, 110, 16.5, '#ffffff', ink, 0.4, rx=1.2)
+rrect(161.5, 123.7, 49.0, 12.1, '#fff0ea', red, 0.3, rx=0.8)
+text(186, 131.0, '左半橙排 (+12V)', 2.35, red, 'middle', bold=True)
+line(214, 120, 214, 140, red, w=0.9)
+rrect(206.5, 113.5, 15, 5.8, '#fff2f1', red, 0.25, rx=0.6)
+text(214, 117.6, '隔离墙', 2.0, red, 'middle', bold=True)
+rrect(217.5, 123.7, 49.0, 12.1, '#e9f2fc', blue, 0.3, rx=0.8)
+text(242, 131.0, '右半蓝排 (GND)', 2.35, blue, 'middle', bold=True)
+
+# 8 bottom ports
+port_specs = [
+    ('底1', '左+', orange, '#ffd9c8'),
+    ('底2', '右+', orange, '#ffd9c8'),
+    ('底3', '空', muted, '#f2f4f6'),
+    ('底4', '空', muted, '#f2f4f6'),
+    ('底5', '左-', ink, '#d1e5fb'),
+    ('底6', '右-', ink, '#d1e5fb'),
+    ('底7', '主控地', ink, '#d1e5fb'),
+    ('底8', '空', muted, '#f2f4f6'),
 ]
-for idx, (cname, gpin, ccol, out_lbl) in enumerate(ch_specs):
-    my = 69.5 + idx * 27.2
-    if idx == 3:
-        line(143, my - 1.8, 267, my - 1.8, border, w=0.3, dash='1.5 1.0')
-    rrect(144, my, 122, 23.8, '#ffffff', ccol, 0.45, rx=2)
-    rrect(146, my + 2.3, 22, 19.2, '#eef3f6', ink, 0.25, rx=1)
-    text(157, my + 9.0, 'PWM.◀', 2.55, ccol, 'middle', bold=True)
-    text(157, my + 16.0, 'GND ◀', 2.55, muted, 'middle')
-    text(194, my + 9.2, f'D4184 #{idx + 1}', 3.15, ink, 'middle', bold=True)
-    text(194, my + 14.5, f'({cname})', 2.65, ccol, 'middle', bold=True)
-    text(194, my + 19.6, 'PC817·600Hz PWM', 2.4, muted, 'middle')
-    rrect(222, my + 1.4, 42, 21.0, '#e6f0fa', blue, 0.40, rx=1.2)
-    text(243, my + 6.6, '+  ← +12V红线', 2.4, red, 'middle', bold=True)
-    text(243, my + 13.2, f'LOAD → {out_lbl}', 2.45, ccol, 'middle', bold=True)
-    text(243, my + 19.8, '-  ← -12V黑线', 2.4, ink, 'middle', bold=True)
+p_cx = []
+for bi, (pn, pl, pcol, pbg) in enumerate(port_specs):
+    bx = 160.5 + bi * 13.5
+    rrect(bx, 138, 12.0, 10.5, pbg, ink if pl != '空' else '#9aa6ae', 0.28, rx=0.6)
+    text(bx + 6.0, 142.8, pn, 2.05, ink if pl != '空' else muted, 'middle', bold=True)
+    text(bx + 6.0, 146.8, pl, 1.85, pcol, 'middle', bold=True)
+    p_cx.append(bx + 6.0)
 
-    y_pico = 96.0 + idx * 6.0
-    x_mid = 127.0 + idx * 1.3
-    line(121, y_pico, x_mid, y_pico, ccol, w=0.45)
-    line(x_mid, y_pico, x_mid, my + 7.8, ccol, w=0.45)
-    line(x_mid, my + 7.8, 144, my + 7.8, ccol, w=0.45)
-    line(121, 132.0, 135.5, 132.0, '#66747e', w=0.35, dash='1.2 0.8')
-    line(135.5, 132.0, 135.5, my + 15.2, '#66747e', w=0.35, dash='1.2 0.8')
-    line(135.5, my + 15.2, 144, my + 15.2, '#66747e', w=0.35, dash='1.2 0.8')
+# Two 2A Inline Fuse Holders (y=155..184)
+rrect(162, 155, 44, 12.5, '#fff2df', orange, 0.4, rx=1.2)
+text(184, 160.5, '左翼 2A 保险座', 2.35, orange, 'middle', bold=True)
+text(184, 165.3, '(超姬带线座)', 1.95, muted, 'middle')
 
-# Bottom Tip inside Center Box (ends cleanly at y=266, leaving y=271..280 for bus corridor)
-rrect(144, 234.5, 122, 31.5, '#fff9eb', orange, 0.4, rx=2)
-text(148, 241.5, '3P 蓝端子「+ / LOAD / -」核对（重要）：', 2.95, orange, bold=True)
-text(148, 247.5, '• 【+】必须接 1 号 SPL-82 的 +12V（给光耦与 MOS 栅极供电）。', 2.6, red, bold=True)
-text(148, 253.2, '• 【-】接 2 号 SPL-82 黑线；【LOAD】接向右翼 R/G/B。', 2.6, ink)
-text(148, 259.0, '• 若换购已焊 4P 款：VIN+接+12V，VIN-接-12V，OUT-接灯带，OUT+空置。', 2.5, muted)
+rrect(162, 171, 44, 12.5, '#fff2df', orange, 0.4, rx=1.2)
+text(184, 176.5, '右翼 2A 保险座', 2.35, orange, 'middle', bold=True)
+text(184, 181.3, '(超姬带线座)', 1.95, muted, 'middle')
 
-# Bus trunks cleanly routed in y=271..280 bottom corridor
-line(119, 215, 131, 215, red, w=0.7)
-line(131, 215, 131, 274.2, red, w=0.7)
-line(131, 274.2, 277, 274.2, red, w=0.7)
-line(277, 274.2, 277, 75.0, red, w=0.7)
-for idx in range(6):
-    y_plus = 69.5 + idx * 27.2 + 5.6
-    line(266, y_plus, 277, y_plus, red, w=0.55)
-    circle(277, y_plus, 0.7, red, red, 0.1)
-rrect(182, 271.5, 44, 4.6, '#ffffff', '#ffffff', 0.1, rx=0.5)
-text(204, 275.0, '+12V总线 (6×20cm红)', 2.4, red, 'middle', bold=True)
+# DC Red -> 顶左, DC Black -> 顶右 (routed cleanly at y=109.5 / 106.8)
+ortho_wire([(136, 134), (146, 134), (146, 109.5), (187, 109.5), (187, 113)], red, w=0.8, dot_end=True)
+rrect(138.5, 125.5, 14, 5.2, '#ffffff', red, 0.25, rx=0.6)
+text(145.5, 129.2, 'DC红+', 1.95, red, 'middle', bold=True)
 
-line(119, 255, 128, 255, ink, w=0.7)
-line(128, 255, 128, 278.5, ink, w=0.7)
-line(128, 278.5, 281, 278.5, ink, w=0.7)
-line(281, 278.5, 281, 88.4, ink, w=0.7)
-for idx in range(6):
-    y_minus = 69.5 + idx * 27.2 + 18.8
-    line(266, y_minus, 281, y_minus, ink, w=0.50)
-    circle(281, y_minus, 0.7, ink, ink, 0.1)
-rrect(230, 276.0, 44, 4.4, '#ffffff', '#ffffff', 0.1, rx=0.5)
-text(252, 279.3, '-12V总线 (6×20cm黑)', 2.35, ink, 'middle', bold=True)
+ortho_wire([(136, 144), (149, 144), (149, 106.8), (241, 106.8), (241, 113)], ink, w=0.8, dot_end=True)
+rrect(138.5, 142.5, 14, 5.2, '#ffffff', ink, 0.25, rx=0.6)
+text(145.5, 146.2, 'DC黑-', 1.95, ink, 'middle', bold=True)
 
-# 4. Right: 4-Core Extension + DF Quick Splices + 4PIN COB Clips + Wings (x=295..405)
-rrect(295, 51, 110, 224, card_bg, border, sw=0.4, rx=3)
-text(350, 58.5, '4. 四芯延长线 ➔ 水晶头 ➔ 灯带', 3.85, ink, 'middle', bold=True)
-text(350, 64.5, '星溯源 5米四芯线对半剪（各 2.5 米）', 2.9, muted, 'middle')
+# RP2040 Pin3 GND -> SPL-82 底7 bottom cleanly along y=92.5 corridor between 4T125 and SPL-82!
+ortho_wire([(136.5, 96.8), (144.5, 96.8), (144.5, 92.8), (271.5, 92.8), (271.5, 152.8), (p_cx[6], 152.8), (p_cx[6], 148.5)], ink, w=0.65, dash='1.6 1.0', dot_end=True)
+rrect(176, 89.8, 66, 5.4, '#ffffff', ink, 0.28, rx=0.8)
+text(209, 93.6, '必须共地：Pin3 GND ➔ 蓝柄底7', 2.05, ink, 'middle', bold=True)
 
-for wing_idx, (wtitle, ytop) in enumerate([
-    ('左翼 COB（先用 125mm 短条，正式 1062.5mm）', 72.0),
-    ('右翼 COB（1062.5 mm · 17 格）', 155.0),
-]):
-    rrect(300, ytop, 100, 74, '#ffffff', cyan_dark, 0.45, rx=2.5)
-    text(350, ytop + 8.0, wtitle, 3.1, cyan_dark, 'middle', bold=True)
+# SPL-82 底1/底2 -> Left/Right 2A Fuse Holders
+ortho_wire([(p_cx[0], 148.5), (p_cx[0], 151.5), (158.0, 151.5), (158.0, 161.2), (162, 161.2)], orange, w=0.75, dot_start=True, dot_end=True)
+ortho_wire([(p_cx[1], 148.5), (p_cx[1], 153.2), (156.0, 153.2), (156.0, 177.2), (162, 177.2)], orange, w=0.75, dot_start=True, dot_end=True)
 
-    rrect(305, ytop + 15, 36, 51, '#f3f7f9', '#7b8a94', 0.35, rx=2)
-    text(323, ytop + 22, 'DF 一进一出', 2.8, ink, 'middle', bold=True)
-    text(323, ytop + 27.5, '快接端子×4+保险×1', 2.35, muted, 'middle')
-    text(323, ytop + 35, '黑 ➔ +12V', 2.65, ink, 'middle', bold=True)
-    text(323, ytop + 42, '红 ➔ R-', 2.65, red, 'middle', bold=True)
-    text(323, ytop + 49, '绿 ➔ G-', 2.65, green, 'middle', bold=True)
-    text(323, ytop + 56, '蓝 ➔ B-', 2.65, blue, 'middle', bold=True)
+# 4. Right Column: Left & Right WS2815 Strips (x=290..405, y=34..188)
+for wtitle, ytop, dcol, df_names, note_tail in [
+    ('4A. 左翼 WS2815（102 颗 = 1062.5 mm）', 34, green, ['DF#1', 'DF#2', 'DF#3'], '保留原厂焊线 · 剪掉尾端'),
+    ('4B. 右翼 WS2815（102 颗 = 1062.5 mm）', 113, blue, ['DF#4', 'DF#5', 'DF#6'], '保留原厂焊线 · 剪掉尾端'),
+]:
+    rrect(290, ytop, 115, 75, '#ffffff', dcol, 0.45, rx=2.5)
+    text(347.5, ytop + 6.5, wtitle, 3.05, dcol, 'middle', bold=True)
 
-    rrect(348, ytop + 24, 21, 33, '#eaf6f7', ink, 0.35, rx=1.5)
-    text(358.5, ytop + 36, '4PIN', 2.9, ink, 'middle', bold=True)
-    text(358.5, ytop + 42, '8mm', 2.75, ink, 'middle', bold=True)
-    text(358.5, ytop + 48, '水晶头', 2.6, orange, 'middle', bold=True)
-    text(358.5, ytop + 54, '认+12V字', 2.25, red, 'middle', bold=True)
+    # 3 DF blocks (x=296..314)
+    y_12v = ytop + 18.0
+    y_di = ytop + 32.0
+    y_bi = ytop + 46.0
+    y_gnd = ytop + 59.0
+    for dy, dfl, d_c in [(y_12v, df_names[0], orange), (y_di, df_names[1], dcol), (y_gnd, df_names[2], ink)]:
+        rrect(296, dy - 4.2, 18, 8.4, '#eef3f6', ink, 0.30, rx=1.0)
+        text(305, dy + 1.0, dfl, 2.25, d_c, 'middle', bold=True)
 
-    rrect(376, ytop + 15, 18, 51, '#2b363e', ink, 0.4, rx=2)
-    rrect(382, ytop + 18, 6, 45, '#f7cf39', orange, 0.2, rx=1)
-    text(385, ytop + 70.5, '卡进 C 卡槽', 2.5, cyan_dark, 'middle', bold=True)
+    # WS2815 strip body (x=325..400)
+    rrect(325, ytop + 10.5, 75, 58, '#fbfcfd', ink, 0.40, rx=1.8)
+    text(377, ytop + 22.0, '8mm 裸板', 2.75, ink, 'middle', bold=True)
+    text(377, ytop + 29.0, '箭头 ➔ ➔', 2.55, dcol, 'middle', bold=True)
+    text(377, ytop + 36.0, '贴入 C 卡槽', 2.25, muted, 'middle')
+    for sq_i in range(3):
+        rrect(363 + sq_i * 10, ytop + 41.0, 6.5, 6.5, '#fff7cc', '#d4a017', 0.25, rx=0.6)
+    text(377, ytop + 56.0, '96灯/米 3535', 2.2, muted, 'middle')
+    text(377, ytop + 63.0, note_tail, 2.1, red, 'middle', bold=True)
 
-    for j, col_w in enumerate([ink, red, green, blue]):
-        yw = ytop + 32.0 + j * 5.2
-        line(341, yw, 348, yw, col_w, w=0.55)
-        line(369, yw, 382, yw, col_w, w=0.55)
+    # 4 copper pads on strip
+    for pyp, plbl, pcol in [(y_12v, '+12V', red), (y_di, 'DI 数据', dcol), (y_bi, 'BI 备用', ink), (y_gnd, 'GND', ink)]:
+        rrect(328, pyp - 3.8, 22, 7.6, '#ebb549', ink, 0.25, rx=0.7)
+        text(339, pyp + 1.1, plbl, 2.2, pcol, 'middle', bold=True)
 
-    # LOAD -> DF (R, G, B) routed cleanly between x=284..295
-    for j, (col_w, ch_i) in enumerate([(red, 0), (green, 1), (blue, 2)]):
-        y_from = 69.5 + (wing_idx * 3 + ch_i) * 27.2 + 12.2
-        y_to = ytop + 41.0 + j * 7.0
-        x_m = 285.0 + j * 2.2 + wing_idx * 1.0
-        line(266, y_from, x_m, y_from, col_w, w=0.55)
-        line(x_m, y_from, x_m, y_to, col_w, w=0.55)
-        line(x_m, y_to, 305, y_to, col_w, w=0.55)
+    # DF -> Strip pads (BI tied directly to GND at strip start!)
+    line(314, y_12v, 328, y_12v, orange, w=0.75)
+    line(314, y_di, 328, y_di, dcol, w=0.75)
+    ortho_wire([(314, y_gnd), (328, y_gnd)], ink, w=0.75)
+    ortho_wire([(320.5, y_gnd), (320.5, y_bi), (328, y_bi)], ink, w=0.65, dot_start=True)
+    text(309, y_gnd + 8.0, '首端 BI 并入 GND!', 2.0, ink, 'middle', bold=True)
 
-    # Direct +12V black 4-core lead via 2A fuse holder + DF splice from 1号 SPL-82 bottom 2/5
-    y_12v = ytop + 34.0
-    line(277, y_12v, 305, y_12v, orange, w=0.65, dash='2.0 1.2')
-    rrect(279.0, y_12v - 3.6, 22.0, 3.6, '#fff8eb', orange, 0.3, rx=0.6)
-    text(290, y_12v - 0.9, '经2A保险+DF', 2.0, orange, 'middle', bold=True)
+# Inter-block Wires routed cleanly across x=275..289 channel!
+# 1. 4T125 1Y (250, 60.3) -> Left DF#2 (296, 66.0)
+ortho_wire([(250, 60.3), (276.0, 60.3), (276.0, 66.0), (296, 66.0)], green, w=0.75, dot_start=True, dot_end=True)
 
-rrect(300, 237, 100, 34, '#edf7f8', cyan_dark, 0.45, rx=2)
-text(304, 244.0, '安全通电 3 步验收：', 3.1, cyan_dark, bold=True)
-text(304, 250.0, '① 先只插 USB 刷固件，确认认出 IIDX Wing RGB；', 2.65, ink)
-text(304, 255.8, '② 通 12V 看开机 6 路扫光，按 USR 键逐色自检；', 2.65, ink)
-text(304, 261.6, '③ 正式两条灯带通全白(8/8档) 5 分钟测温不发烫。', 2.65, ink)
-text(304, 267.4, '详细分步教程与排障见《LED电路组装与固件说明书.md》', 2.45, cyan_dark, bold=True)
+# 2. 4T125 2Y (250, 72.3) -> Right DF#5 (296, 145.0)
+ortho_wire([(250, 72.3), (281.5, 72.3), (281.5, 145.0), (296, 145.0)], blue, w=0.75, dot_start=True, dot_end=True)
+
+# 3. Left 2A Fuse (206, 161.2) -> Left DF#1 (296, 52.0)
+ortho_wire([(206, 161.2), (214, 161.2), (214, 150.5), (278.0, 150.5), (278.0, 52.0), (296, 52.0)], orange, w=0.75, dot_start=True, dot_end=True)
+
+# 4. Right 2A Fuse (206, 177.2) -> Right DF#4 (296, 131.0)
+ortho_wire([(206, 177.2), (284.5, 177.2), (284.5, 131.0), (296, 131.0)], orange, w=0.75, dot_start=True, dot_end=True)
+
+# 5. SPL-82 底5 -> Left DF#3 (296, 93.0)
+ortho_wire([(p_cx[4], 148.5), (p_cx[4], 155.5), (279.8, 155.5), (279.8, 93.0), (296, 93.0)], ink, w=0.75, dot_start=True, dot_end=True)
+
+# 6. SPL-82 底6 -> Right DF#6 (296, 172.0)
+ortho_wire([(p_cx[5], 148.5), (p_cx[5], 184.5), (287.2, 184.5), (287.2, 172.0), (296, 172.0)], ink, w=0.75, dot_start=True, dot_end=True)
+
+
+# ------------------------------------------------------------------------------
+# BOTTOM 3 CARDS (y=194..277): Pre-Power Checks, Firmware+USR, spicecfg+FAQ
+# ------------------------------------------------------------------------------
+# Card 1 (x=15..140): YD-RP2040 3-Wire & 4 Pre-Power Checks
+rrect(15, 194, 125, 83, card_bg, cyan_dark, sw=0.45, rx=2.5)
+text(21, 202.0, '① 通电前 4 项安全核对（打勾再插 220V）', 3.3, cyan_dark, bold=True)
+checks_ws = [
+    ('□ 1. 绝不碰 +12V：', 'RP2040 与 4T125 只吃 USB 5V；3V3/VSYS 全空，', '千万不要把 12V 红线或电源正极接到任何排针！', red),
+    ('□ 2. 4T125 必须接使能和 5V：', 'VCC 接 Pin40 VBUS(5V)，上电亮 LED1；且必须把', '1OE#、2OE#、GND 三脚连到 RP2040 的 GND！', purple),
+    ('□ 3. 电源共地 & 左橙右蓝：', 'RP2040 Pin3 连 SPL-82 蓝柄底7；橙柄只走+12V', '和 2A 保险，蓝柄只走负极黑线，左右绝不混插。', orange),
+    ('□ 4. 认准箭头与 BI：', '1Y / 2Y(5V输出) 剪掉另一端杜邦头进 DF 接「DI」，', '灯带首端「BI」拧入 GND；多余尾巴沿铜盘剪掉。', ink),
+]
+for ci, (ch_t, ch_1, ch_2, ccol) in enumerate(checks_ws):
+    yc = 211.0 + ci * 16.5
+    text(21, yc, ch_t, 2.65, ccol, bold=True)
+    text(25, yc + 4.8, ch_1, 2.35, ink)
+    text(25, yc + 9.4, ch_2, 2.35, muted)
+
+# Card 2 (x=147..274): Firmware Flashing & USR 8-Mode Test
+rrect(147, 194, 127, 83, card_bg, orange, sw=0.45, rx=2.5)
+text(153, 202.0, '② 刷固件（零外部库）＋ USR 按键 8 档自检', 3.3, orange, bold=True)
+text(153, 209.2, '1. 刷入固件（先不接 12V）：按住 BOOT 插 Type-C ➔ 拖入 YD-RP2040', 2.45, ink)
+text(153, 214.6, '   CircuitPython .uf2 ➔ 拷入 boot.py + code.py ➔ 完整重插 USB。', 2.45, muted)
+text(153, 220.0, '   (内置 neopixel_write 直驱 WS2815，无需拷任何第三方库！)', 2.4, cyan_dark, bold=True)
+text(153, 226.8, '2. 通 12V 后自动左→右扫光，短按 USR 键切 8 档（长按 0.7s 回 0）：', 2.45, orange, bold=True)
+
+modes_ws = [
+    ('0 档', 'HID 正常模式（默认，等待 spice2x）', cyan_dark),
+    ('1~3', '左翼 纯红 / 纯绿 / 纯蓝 50%', red),
+    ('4~6', '右翼 纯红 / 纯绿 / 纯蓝 50%', blue),
+    ('7 档', '双翼 IIDX 闪电青（试 280×120 样片推荐！）', cyan_dark),
+    ('8 档', '双翼 100% 满载全白（测卡槽温升不发烫）', orange),
+]
+for mi, (mk, md, mcol) in enumerate(modes_ws):
+    ym = 230.0 + mi * 8.8
+    rrect(153, ym, 115, 7.2, '#ffffff', '#dce4ea', 0.25, rx=1.0)
+    text(156, ym + 4.9, f'{mk} · {md}', 2.3, mcol, bold=True)
+
+# Card 3 (x=281..405): spicecfg Binding & Fast Troubleshooting
+rrect(281, 194, 124, 83, card_bg, green, sw=0.45, rx=2.5)
+text(287, 202.0, '③ spicecfg 绑定 · 改色序与排障速查', 3.3, green, bold=True)
+cfg_lines = [
+    ('• 打开 spicecfg.exe → Lights 标签页：', ink, True),
+    ('  Left Avg R/G/B ➔ IIDX Wing RGB 通道 1/2/3', ink, False),
+    ('  Right Avg R/G/B ➔ IIDX Wing RGB 通道 4/5/6', ink, False),
+    ('  Options → Tape LED Avg Algorithm 选 avg', muted, False),
+    ('• 发现某翼红绿颜色反了？免拆线一行秒修：', red, True),
+    ('  打开 code.py 把 LEFT_COLOR_ORDER="GRB" 改为 "RGB"', red, True),
+    ('• 排障：全不亮查 4T125 的 1OE#/2OE# 接地没、LED1 亮不亮、', muted, False),
+    ('  以及 Pin3 共地 / 2A 保险 / 是否接进 DI 箭头起点。', muted, False),
+]
+for li, (lt, lcol, lbold) in enumerate(cfg_lines):
+    text(287, 211.0 + li * 8.1, lt, 2.38, lcol, bold=lbold)
 
 write_svg(2)
-
-# ==============================================================================
-# PAGE 3: YD-RP2040 Top-Down Pinout, 3 Hardware Detail Zooms, USR Mode & Troubleshooting
-# ==============================================================================
-new_page('实操特写：YD-RP2040 引脚全图 · 三大硬件防呆放大 · USR 试光与排障指南', 3)
-
-# Column 1 (Left: x=15..142, y=26..275): YD-RP2040 Top-Down Physical Pinout
-rrect(15, 26, 127, 249, card_bg, cyan_dark, sw=0.45, rx=3)
-text(78.5, 33.8, '① 优信 YD-RP2040（Type-C）实物俯视图', 4.1, cyan_dark, 'middle', bold=True)
-text(78.5, 39.5, 'Type-C 口朝上放，12 根母对母杜邦线直插不分线', 2.9, muted, 'middle')
-
-# Draw PCB body (x=55..100, y=52..186 -> 45mm wide so center USR label has clean clearance)
-px, py, pw, ph = 55.0, 52.0, 45.0, 134.0
-rrect(px, py, pw, ph, '#1f6f4a', '#103b27', 0.5, rx=2.5)
-# Type-C metal housing at top
-rrect(69.5, 46.5, 16.0, 9.5, '#c9d2d8', ink, 0.35, rx=1.5)
-text(77.5, 52.5, 'Type-C', 2.45, ink, 'middle', bold=True)
-
-# Onboard features: BOOT, RST, USR (GP24), GP25 LED
-rrect(67.0, 62.0, 9.0, 6.0, '#eef2f5', ink, 0.3, rx=0.8)
-text(71.5, 66.2, 'BOOT', 2.1, ink, 'middle', bold=True)
-rrect(79.0, 62.0, 9.0, 6.0, '#eef2f5', ink, 0.3, rx=0.8)
-text(83.5, 66.2, 'RST', 2.1, ink, 'middle', bold=True)
-rrect(69.5, 92.0, 16.0, 16.0, '#2a3036', '#111', 0.35, rx=1.0)
-text(77.5, 101.2, 'RP2040', 2.45, '#dfe6ec', 'middle', bold=True)
-circle(68.5, 77.0, 2.2, '#47a8ff', ink, 0.25)
-text(78.5, 78.0, 'GP25蓝灯', 2.3, '#d5f2ff', 'middle', bold=True)
-rrect(69.0, 134.0, 17.0, 8.2, '#fff3cd', orange, 0.35, rx=1.2)
-text(77.5, 139.2, 'USR(GP24)', 2.15, orange, 'middle', bold=True)
-text(77.5, 148.0, '短按切8档', 2.2, '#fff2a6', 'middle', bold=True)
-text(77.5, 153.2, '长按0.7s复位', 2.15, '#fff2a6', 'middle')
-text(77.5, 174.0, '40 Pin 布局', 2.4, '#b8f0cf', 'middle', bold=True)
-
-# Left 20 pins (y = 57..182, step 6.3 -> 20 pins span 119.7 mm)
-left_pins = [
-    (1, 'GP0', False, ''),
-    (2, 'GP1', False, ''),
-    (3, 'GND', True, '→ #1 GND'),
-    (4, 'GP2', True, '→ #1 左R PWM'),
-    (5, 'GP3', True, '→ #2 左G PWM'),
-    (6, 'GP4', True, '→ #3 左B PWM'),
-    (7, 'GP5', True, '→ #4 右R PWM'),
-    (8, 'GND', True, '→ #2 GND'),
-    (9, 'GP6', True, '→ #5 右G PWM'),
-    (10, 'GP7', True, '→ #6 右B PWM'),
-    (11, 'GP8', False, ''),
-    (12, 'GP9', False, ''),
-    (13, 'GND', True, '→ #3 GND'),
-    (14, 'GP10', False, ''),
-    (15, 'GP11', False, ''),
-    (16, 'GP12', False, ''),
-    (17, 'GP13', False, ''),
-    (18, 'GND', True, '→ #4 GND'),
-    (19, 'GP14', False, ''),
-    (20, 'GP15', False, ''),
-]
-pin_col_map = {3: '#4a5560', 4: red, 5: green, 6: blue, 7: red, 8: '#4a5560', 9: green, 10: blue, 13: '#4a5560', 18: '#4a5560'}
-for idx, (pnum, pname, used, dest) in enumerate(left_pins):
-    yp = 57.5 + idx * 6.3
-    col = pin_col_map.get(pnum, '#b8c4cc')
-    circle(px + 2.3, yp, 1.35, '#f2c94c' if used else '#9aa6ae', ink, 0.2)
-    text(px + 4.8, yp + 0.85, f'{pnum} {pname}', 2.1, 'white' if used else '#a3d9b8', bold=used)
-    if used:
-        line(18.5, yp, px + 0.9, yp, col, w=0.55)
-        rrect(17.5, yp - 2.3, 35.0, 4.6, '#ffffff', col, 0.35, rx=1.0)
-        text(35.0, yp + 0.95, f'Pin{pnum} {dest}', 2.15, col, 'middle', bold=True)
-
-# Right 20 pins (Pin 40 at top .. Pin 21 at bottom)
-right_pins = [
-    (40, 'VBUS(空)', False, ''),
-    (39, 'VSYS(空)', False, ''),
-    (38, 'GND', False, ''),
-    (37, '3V3_EN', False, ''),
-    (36, '3V3(空)', False, ''),
-    (35, 'VREF', False, ''),
-    (34, 'GP28', False, ''),
-    (33, 'GND', False, ''),
-    (32, 'GP27', False, ''),
-    (31, 'GP26', False, ''),
-    (30, 'RUN', False, ''),
-    (29, 'GP22', False, ''),
-    (28, 'GND', True, '→ #6 GND'),
-    (27, 'GP21', False, ''),
-    (26, 'GP20', False, ''),
-    (25, 'GP19', False, ''),
-    (24, 'GP18', False, ''),
-    (23, 'GND', True, '→ #5 GND'),
-    (22, 'GP17', False, ''),
-    (21, 'GP16', False, ''),
-]
-for idx, (pnum, pname, used, dest) in enumerate(right_pins):
-    yp = 57.5 + idx * 6.3
-    circle(px + pw - 2.3, yp, 1.35, '#f2c94c' if used else '#9aa6ae', ink, 0.2)
-    text(px + pw - 4.8, yp + 0.85, f'{pname} {pnum}', 2.1, 'white' if used else '#a3d9b8', 'end', bold=used)
-    if used:
-        line(px + pw - 0.9, yp, 104.0, yp, '#4a5560', w=0.55)
-        rrect(103.5, yp - 2.3, 35.5, 4.6, '#ffffff', '#4a5560', 0.35, rx=1.0)
-        text(121.2, yp + 0.95, f'Pin{pnum} {dest}', 2.15, ink, 'middle', bold=True)
-
-# Right side danger note box
-rrect(103.5, 55.0, 35.5, 29.0, '#fff5f3', red, 0.35, rx=1.5)
-text(121.2, 62.0, '[禁] 右上角三脚', 2.4, red, 'middle', bold=True)
-text(121.2, 68.0, 'VBUS / VSYS / 3V3', 2.2, ink, 'middle', bold=True)
-text(121.2, 74.0, '绝对禁止接 +12V', 2.2, red, 'middle', bold=True)
-text(121.2, 80.0, '也不要插杜邦线！', 2.2, muted, 'middle')
-
-# Bottom summary in Col 1
-rrect(19, 195, 119, 74, '#ffffff', border, 0.35, rx=2)
-text(24, 203, '主控板上 12 根杜邦线核对口诀：', 3.05, cyan_dark, bold=True)
-text(24, 210, '1. 信号线全部挨在一起：左侧 Pin 4,5,6,7,9,10 共 6 根。', 2.65, ink)
-text(24, 216, '2. 板自带 8 个 GND 脚，直接 1 对 1 接 6 块 D4184，免分线：', 2.65, ink)
-text(24, 222, '   • 左翼 #1/#2/#3 用左侧 Pin 3 / 8 / 13 的 GND；', 2.55, muted)
-text(24, 228, '   • 右翼 #4 用左侧 Pin 18；#5/#6 用右侧 Pin 23 / 28。', 2.55, muted)
-text(24, 236, '3. 若买到原版绿板 Pico（无 USR 键）：引脚排列完全一致，', 2.55, ink)
-text(24, 242, '   同样拷入 boot.py + code.py 直接即插即用（开机仍自动扫光）。', 2.55, muted)
-text(24, 250, '4. 测试期间千万别将裸板背面向下直接放在铁桌或铝型材上！', 2.55, red, bold=True)
-text(24, 258, '   建议在 Pico 与 6 块 D4184 底下铺一张硬纸板或绝缘垫。', 2.55, muted)
-
-# Column 2 (Center: x=147..285, y=26..275): 3 Critical Hardware Detail Zooms
-rrect(147, 26, 138, 249, card_bg, orange, sw=0.45, rx=3)
-text(216, 33.8, '② 三大关键硬件防呆放大特写', 4.1, orange, 'middle', bold=True)
-
-# Zoom A: Youxin D4184 33x16.5mm Front & Back Silkscreen (y=40..118)
-rrect(152, 40, 128, 78, '#ffffff', blue, 0.4, rx=2)
-text(157, 47.0, 'A. 优信 D4184 模块（33 × 16.5 mm）3P 端子与丝印定义', 3.15, blue, bold=True)
-
-# Top view of D4184 PCB (left side x=158..224, y=54..88)
-rrect(158, 55, 66, 31, '#22282e', ink, 0.4, rx=1.2)
-# Left 2P header
-rrect(159.5, 58, 7, 25, '#414b54', '#9aa6ae', 0.25, rx=0.5)
-circle(163, 64, 1.5, '#d4af37', ink, 0.2)
-circle(163, 77, 1.5, '#d4af37', ink, 0.2)
-text(168.5, 65.2, 'PWM.', 2.35, 'white', bold=True)
-text(168.5, 78.2, 'GND', 2.35, '#cfd8de', bold=True)
-# PC817 + Zener + MOS
-rrect(176, 61, 10, 13, '#111', '#666', 0.2, rx=0.4)
-text(181, 68.5, '817', 2.0, '#ccc', 'middle')
-rrect(191, 58, 16, 19, '#111', '#777', 0.2, rx=0.5)
-text(199, 68.5, 'D4184', 2.15, '#eee', 'middle', bold=True)
-# Right 3P Blue Terminal
-rrect(211, 56.5, 12, 28, '#2b6cb0', '#1a4971', 0.3, rx=0.6)
-circle(217, 62.0, 2.0, '#dce5ed', ink, 0.2)
-circle(217, 70.5, 2.0, '#dce5ed', ink, 0.2)
-circle(217, 79.0, 2.0, '#dce5ed', ink, 0.2)
-text(217, 62.8, '+', 2.4, red, 'middle', bold=True)
-text(217, 71.2, 'L', 2.2, blue, 'middle', bold=True)
-text(217, 79.8, '-', 2.4, ink, 'middle', bold=True)
-
-# Callouts to the right of PCB
-text(228, 62.5, '＋ ：必须接 +12V 红线！', 2.65, red, bold=True)
-text(228, 71.0, 'LOAD：接灯带 R- / G- / B-', 2.65, blue, bold=True)
-text(228, 79.5, '－ ：接 -12V 黑线(功率负)', 2.65, ink, bold=True)
-line(223, 61.8, 227, 61.8, red, w=0.5)
-line(223, 70.5, 227, 70.5, blue, w=0.5)
-line(223, 79.2, 227, 79.2, ink, w=0.5)
-
-rrect(157, 90, 118, 24, '#fff5f3', red, 0.35, rx=1.5)
-text(161, 96.5, '① 散件提醒：优信 3P 蓝端子/排针默认散装，有烙铁须先焊死再通电！', 2.45, red, bold=True)
-text(161, 102.5, '② 翻面看背面丝印【+ / LOAD / -】拧线，严禁把 + 和 - 接反！', 2.45, ink)
-text(161, 108.5, '③ 光耦 817 次级须从【+】取电驱动栅极；悬空时 MOS 完全不导通。', 2.45, muted)
-
-# Zoom B: Benhua SPL-82 Internal Bus + 7cm Jumper Bridge (y=123..199)
-rrect(152, 123, 128, 76, '#ffffff', red, 0.4, rx=2)
-text(157, 130.0, 'B. 本画 SPL-82（二进八出）内部结构与 7cm 跨接桥', 3.15, red, bold=True)
-
-# Top inputs (Left Orange, Right Blue)
-sx0, sy0 = 166.0, 146.5
-# Top Left In
-rrect(sx0 + 18, sy0 - 8, 12, 8, '#f59e6b', ink, 0.3, rx=0.6)
-text(sx0 + 24, sy0 - 2.8, '顶左', 2.25, ink, 'middle', bold=True)
-# Top Right In
-rrect(sx0 + 66, sy0 - 8, 12, 8, '#7ab0e6', ink, 0.3, rx=0.6)
-text(sx0 + 72, sy0 - 2.8, '顶右', 2.25, ink, 'middle', bold=True)
-
-# Plastic splitter body + central insulation wall
-rrect(sx0, sy0, 96, 21, '#f1f4f6', ink, 0.4, rx=1.2)
-rrect(sx0 + 4, sy0 + 3.5, 40, 14, '#ffe7de', red, 0.35, rx=1)
-text(sx0 + 24, sy0 + 10.0, '左半铜排 (全通)', 2.45, red, 'middle', bold=True)
-text(sx0 + 24, sy0 + 15.0, '橙柄 · 1进4出', 2.2, muted, 'middle')
-
-line(sx0 + 48, sy0 + 1, sx0 + 48, sy0 + 20, ink, w=0.8)
-text(sx0 + 48, sy0 - 2, '中间隔离!', 2.2, red, 'middle', bold=True)
-
-rrect(sx0 + 52, sy0 + 3.5, 40, 14, '#e2eefb', blue, 0.35, rx=1)
-text(sx0 + 72, sy0 + 10.0, '右半铜排 (全通)', 2.45, blue, 'middle', bold=True)
-text(sx0 + 72, sy0 + 15.0, '蓝柄 · 1进4出', 2.2, muted, 'middle')
-
-# Bottom 8 ports
-for b_i in range(8):
-    bx_p = sx0 + 4.5 + b_i * 11.2
-    is_left = b_i < 4
-    rrect(bx_p, sy0 + 21, 9.0, 7.0, '#ffd7c7' if is_left else '#cfe4fa', ink, 0.25, rx=0.4)
-    text(bx_p + 4.5, sy0 + 25.8, f'底{b_i+1}', 2.1, ink, 'middle', bold=True)
-
-# Draw 7cm U-bridge from 底1 to 顶右 cleanly
-b1_x = sx0 + 9.0
-b1_y = sy0 + 28.0
-tr_x = sx0 + 78.0
-tr_y = sy0 - 4.0
-line(b1_x, b1_y, b1_x, b1_y + 4.2, red, w=0.95)
-line(b1_x, b1_y + 4.2, sx0 + 101.0, b1_y + 4.2, red, w=0.95)
-line(sx0 + 101.0, b1_y + 4.2, sx0 + 101.0, tr_y, red, w=0.95)
-line(sx0 + 101.0, tr_y, tr_x, tr_y, red, w=0.95)
-text(sx0 + 54.0, b1_y + 8.5, '← 7cm 线从【底1】U形跨接到【顶右】，把左右并成 7 路输出！', 2.35, red, 'middle', bold=True)
-
-# Incoming wire at 顶左 (label cleanly to the right of the vertical incoming red wire)
-line(sx0 + 24, sy0 - 12.0, sx0 + 24, sy0 - 8, red, w=0.95)
-text(sx0 + 27.0, sy0 - 9.5, '← DC 进线', 2.3, red, 'start', bold=True)
-
-text(157, 194.5, '结论：1号盒全插红线/+12V，2号盒全插黑线/-12V，红黑永不混插！', 2.6, ink, bold=True)
-
-# Zoom C: COB Pad Silkscreen + 4PIN Piercing Clip (y=203..271)
-rrect(152, 203, 128, 68, '#ffffff', cyan_dark, 0.4, rx=2)
-text(157, 210.5, 'C. 皓夜 8mm COB 焊盘认字 ＋ 华连 4PIN 穿刺水晶头', 3.15, cyan_dark, bold=True)
-
-# COB Strip graphic on left (x=159..214)
-rrect(159, 221, 56, 20, '#eef2f5', ink, 0.35, rx=0.6)
-rrect(159, 224.5, 40, 13, '#f7cf39', orange, 0.25, rx=0.4)
-text(177, 232.3, 'COB 发光胶层', 2.45, ink, 'middle', bold=True)
-# 4 copper pads at cut end
-pads = [('+12V', red), ('G', green), ('R', red), ('B', blue)]
-for pi, (plbl, pcol) in enumerate(pads):
-    py_pad = 222.2 + pi * 4.5
-    rrect(202, py_pad, 10, 3.2, '#e2a83c', ink, 0.2, rx=0.3)
-    text(207, py_pad + 2.5, plbl, 2.0, ink, 'middle', bold=True)
-# Scissor dashed gold line
-line(214, 217, 214, 245, orange, w=0.5, dash='1.2 0.8')
-text(214, 215.8, '✂ 严格沿金线剪', 2.25, orange, 'middle', bold=True)
-
-# Crystal Clip on right (x=220..255)
-rrect(222, 219, 26, 24, '#e3f5f7', cyan_dark, 0.45, rx=1.2)
-text(235, 229, '华连 4PIN', 2.45, cyan_dark, 'middle', bold=True)
-text(235, 235, '水晶刺针头', 2.45, ink, 'middle', bold=True)
-for pi, (plbl, pcol) in enumerate(pads):
-    py_pad = 223.8 + pi * 4.5
-    line(248, py_pad, 275, py_pad, '#66747e', w=0.6)
-text(262, 246.5, '记清哪根连+12V!', 2.35, red, 'middle', bold=True)
-
-text(157, 255.0, '• 注意 8mm COB 焊盘常见丝印是【+12V / G / R / B】，绿常在红前！', 2.55, red, bold=True)
-text(157, 261.0, '• 压紧前目视 4 枚金属刺针对准 4 块铜片正中，再按功能进 DF 端子。', 2.55, ink)
-text(157, 267.0, '• 若 R/G/B 不慎对接颠倒，改 code.py 一行配置即可，无需撬开水晶头！', 2.55, muted)
-
-# Column 3 (Right: x=292..405, y=26..275): Firmware, USR 8-Mode Check, spicecfg & FAQ
-rrect(292, 26, 113, 249, card_bg, ink, sw=0.45, rx=3)
-text(348.5, 33.8, '③ 刷固件 · USR 试光 · spicecfg 与排障', 4.0, ink, 'middle', bold=True)
-
-# Block 1: Firmware Flashing
-rrect(297, 39, 103, 47, '#ffffff', cyan_dark, 0.4, rx=2)
-text(301, 45.8, '1. 刷入 CircuitPython 与固件（不接 12V）', 2.95, cyan_dark, bold=True)
-text(301, 52.0, '① 按住 BOOT 插能传数据的 Type-C 线 ➔ 出现 RPI-RP2 盘', 2.45, ink)
-text(301, 57.8, '② 拖入 YD-RP2040（或 Pico）版 CircuitPython .uf2', 2.45, ink)
-text(301, 63.6, '③ 等出现 CIRCUITPY 盘后，拷入 boot.py 与 code.py', 2.45, ink)
-text(301, 69.4, '④ 完整拔插一次 USB！蓝灯快闪 3 下后转 1.5s 心跳，', 2.45, red, bold=True)
-text(301, 75.2, '   Windows 设备列表出现「IIDX Wing RGB」即成功！', 2.45, muted)
-text(301, 81.2, '⑤ 开机自动按 30% 亮度依次闪亮 左RGB->右RGB (1.3s)', 2.45, cyan_dark, bold=True)
-
-# Block 2: USR Button 8-Mode Test Table
-rrect(297, 90, 103, 82, '#ffffff', orange, 0.4, rx=2)
-text(301, 96.8, '2. 板载 USR 按键免电脑 8 档自检（固件内置）', 2.95, orange, bold=True)
-text(301, 102.5, '短按 <0.7s 逐档切换；任意档长按 ≥0.7s 立刻熄灯回 0 档', 2.4, muted)
-
-modes_tbl = [
-    ('0 档', 'HID 正常模式', '等待 spice2x 游戏数据（默认）', cyan_dark),
-    ('1~3', '左翼 红 / 绿 / 蓝', '单独 50% 亮度检查左三路顺序', red),
-    ('4~6', '右翼 红 / 绿 / 蓝', '单独 50% 亮度检查右三路顺序', blue),
-    ('7 档', '双翼 IIDX 闪电青', '免电脑插充电宝测 280×120 样片！', cyan_dark),
-    ('8 档', '双翼 100% 满载全白', '装两条 1.06m 灯带后通电 5 分钟测温', orange),
-]
-for mi, (mk, mn, md, mcol) in enumerate(modes_tbl):
-    ym = 107.0 + mi * 12.2
-    rrect(301, ym, 95, 10.5, '#f8fafb', '#dce4ea', 0.25, rx=1)
-    text(304, ym + 4.4, f'{mk} · {mn}', 2.55, mcol, bold=True)
-    text(304, ym + 8.8, md, 2.35, muted)
-
-# Block 3: spicecfg & Software Swap
-rrect(297, 176, 103, 40, '#ffffff', green, 0.4, rx=2)
-text(301, 182.8, '3. spicecfg → Lights 绑定与软件调序', 2.95, green, bold=True)
-text(301, 189.0, '• Left Avg R/G/B ➔ IIDX Wing RGB 通道 1 / 2 / 3', 2.5, ink)
-text(301, 194.8, '• Right Avg R/G/B ➔ IIDX Wing RGB 通道 4 / 5 / 6', 2.5, ink)
-text(301, 200.6, '• Options → Tape LED Avg Algorithm 建议选 avg', 2.45, muted)
-text(301, 207.0, '• 红绿亮反免拆线：改 code.py 中 LEFT_RGB_ORDER=(1,0,2)', 2.45, red, bold=True)
-text(301, 212.5, '  Ctrl+S 保存立刻生效！（低亮偏色可把 600Hz 改 400Hz）', 2.35, muted)
-
-# Block 4: Troubleshooting
-rrect(297, 220, 103, 51, '#fff8f6', red, 0.4, rx=2)
-text(301, 226.8, '4. 常见问题 10 秒定位速查', 2.95, red, bold=True)
-text(301, 233.2, '• 灯全不亮：查 D4184「+」接了 +12V 吗？SPL-82 插跨接桥了吗？', 2.4, ink)
-text(301, 239.2, '  优信散件 3P 端子是否已焊牢？（勿虚插通电）', 2.4, muted)
-text(301, 245.5, '• 通 12V 就常亮白光不受控：D4184「+/-/LOAD」接反或体二极管直通', 2.4, red, bold=True)
-text(301, 251.5, '• 认不出 IIDX Wing RGB：拷完 boot.py 后忘了完整拔插一次 USB', 2.4, ink)
-text(301, 257.5, '• 没出现 RPI-RP2：换确认能传数据的 Type-C 线，先按 BOOT 再插线', 2.4, ink)
-text(301, 263.5, '• 退出游戏灯未熄：随手关 12V 排插或长按 USR 键 0.7s 清零', 2.4, muted)
-
-write_svg(3)
-print('Generated 安装图解_1.svg, 安装图解_2.svg, 安装图解_3.svg cleanly.')
+print('Generated WS2815 安装图解_1.svg & 安装图解_2.svg cleanly.')

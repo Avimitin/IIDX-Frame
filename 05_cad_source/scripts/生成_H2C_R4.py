@@ -11,6 +11,9 @@ D = Path(__file__).resolve().parent
 H2C = D.parents[1] / '03_marquee_3dprint' / 'stl'
 H2C.mkdir(parents=True, exist_ok=True)
 
+HALF_W = 690.0
+TOP_CHAM = 38.0
+
 
 def solid(geom, z, h):
     if geom.geom_type == 'Polygon':
@@ -65,12 +68,12 @@ def chevron_groove_pts(h, sign=1):
     s2 = h / math.sqrt(2.0)
     # Left P1 CCW: outer-bottom -> inner-bottom -> inner-elbow -> inner-top -> outer-top -> outer-elbow
     pts_left = [
-        (-724.0 - h, -75.0),
-        (-724.0 + h, -75.0),
-        (-724.0 + h, 18.0 - h * t225),
-        (-662.0 + s2, 80.0 - s2),
-        (-662.0 - s2, 80.0 + s2),
-        (-724.0 - h, 18.0 + h * t225),
+        (-676.0 - h, -75.0),
+        (-676.0 + h, -75.0),
+        (-676.0 + h, 78.0 - h * t225),
+        (-658.0 + s2, 96.0 - s2),
+        (-658.0 - s2, 96.0 + s2),
+        (-676.0 - h, 78.0 + h * t225),
     ]
     if sign > 0:
         return pts_left
@@ -81,12 +84,12 @@ def boundary_poly(inset):
     t = inset
     c = t * (math.sqrt(2.0) - 1.0)
     return Polygon([
-        (-740.0 + t, -130.0 + t),
-        (740.0 - t, -130.0 + t),
-        (740.0 - t, 37.0 - c),
-        (647.0 - c, 130.0 - t),
-        (-647.0 + c, 130.0 - t),
-        (-740.0 + t, 37.0 - c),
+        (-HALF_W + t, -130.0 + t),
+        (HALF_W - t, -130.0 + t),
+        (HALF_W - t, 130.0 - TOP_CHAM - c),
+        (HALF_W - TOP_CHAM - c, 130.0 - t),
+        (-HALF_W + TOP_CHAM + c, 130.0 - t),
+        (-HALF_W + t, 130.0 - TOP_CHAM - c),
     ])
 
 
@@ -108,7 +111,7 @@ def write_stl(name, s):
     dims[name] = dict(size_mm=np.round(read.extents, 2).tolist(), solid_cm3=round(float(read.volume) / 1000.0, 2))
 
 
-boundaries = [-740.0, -444.0, -148.0, 148.0, 444.0, 740.0]
+boundaries = [-HALF_W, -444.0, -148.0, 148.0, 444.0, HALF_W]
 bezel_x = [-604.8, -420.8, -348.4, -164.4, -92.0, 92.0, 164.4, 348.4, 420.8, 604.8]
 assembled_parts = {}
 
@@ -148,7 +151,7 @@ for i, (lo, hi) in enumerate(zip(boundaries, boundaries[1:])):
 
     # J splice bosses
     for seam, sgn in [(lo, 1.0), (hi, -1.0)]:
-        if abs(seam) == 740.0:
+        if abs(seam) == HALF_W:
             continue
         for y in (-43.0, 82.0):
             xx = seam + sgn * 15.0
@@ -345,6 +348,7 @@ assert not overlaps, f'3D collisions detected: {overlaps}'
 
 summary = {
     '版本': 'R4_磁吸快拆换画版',
+    '顶牌总外廓尺寸_mm': [int(HALF_W * 2), 260],
     '所有STL均闭合单连通且在H2C热床295x310x315内': True,
     '整机三维零件零干涉实测': True,
     '零件清单': dims,

@@ -1,38 +1,39 @@
-"""IIDX 侧翼六路 RGB COB 灯控固件（兼容 YD-RP2040 / Raspberry Pi Pico · CircuitPython）。
+"""IIDX 侧翼 WS2815 幻彩灯带灯控固件（兼容 YD-RP2040 / Raspberry Pi Pico · CircuitPython）。
 
-控制信号接线：
-  左翼 R/G/B = GP2 / GP3 / GP4  ->  D4184 #1/#2/#3 PWM（+ GND）
-  右翼 R/G/B = GP5 / GP6 / GP7  ->  D4184 #4/#5/#6 PWM（+ GND）
+硬件接线（共仅 3 根信号/地线直连主控）：
+  - Pin4 (GP2) -> 左翼 12V WS2815 数据输入 DI
+  - Pin5 (GP3) -> 右翼 12V WS2815 数据输入 DI
+  - Pin3 (GND) -> 12V 电源负极汇流排（共地，严禁将 +12V 接到 RP2040 任何引脚！）
+  - WS2815 首端 BI（备用信号）需与同侧 GND 拧在一起接地；使用 built-in neopixel_write 无需额外库。
 
 板载操作（无需改代码即可单机测灯）：
-  - USR 键短按（<0.7s）：在 HID正常模式 <-> 8 档自检预设之间循环切换
+  - USR 键短按（<0.7s）：在 HID 正常模式 <-> 8 档自检预设之间循环切换
   - USR 键长按（>=0.7s）：立即熄灯并回到 HID 正常模式
   - GP25 蓝灯：开机快闪 3 下；HID 待机每 1.5s 短闪心跳，收帧快闪；自检档常亮
 """
 import board
 import digitalio
-import pwmio
+import neopixel_write
 import supervisor
 import time
 import usb_hid
 
 # ===================== 用户可调参数区 =====================
-# 针对 D4184 + PC817 光耦（约 25us 关断拖尾），600Hz 兼顾零频闪（50/60Hz 公倍数）与低亮线性度；
-# 若换用无光耦直驱 MOS 模块可改回 2000。
-PWM_FREQUENCY_HZ = 600
+# 单翼灯珠数量：96灯/米 裸板剪成 1062.5 mm 为 102 颗；接 125mm 短样(12颗)无需改此数，多余像素自动溢出不报错
+NUM_LEDS_LEFT = 102
+NUM_LEDS_RIGHT = 102
 
-# 通道顺序映射：(0, 1, 2) = 正常 (R, G, B)。
-# 若装好后发现某侧颜色接反（例如红绿对调），直接改成 (1, 0, 2) 保存即可免拆线对调！
-LEFT_RGB_ORDER = (0, 1, 2)
-RIGHT_RGB_ORDER = (0, 1, 2)
+# 颜色字节顺序（WS2815/WS2812 绝大多数为 "GRB"；若红绿灯色互换改为 "RGB" 保存即可，支持 R/G/B 任意排列）
+LEFT_COLOR_ORDER = "GRB"
+RIGHT_COLOR_ORDER = "GRB"
 
-# 全局最大亮度比例（0.0 ~ 1.0），感觉刺眼可调低至 0.6 ~ 0.8
+# 全局最大亮度比例（0.0 ~ 1.0），144/96灯全白贴进 PETG 卡槽建议白天 0.8~1.0，夜间刺眼可降为 0.5~0.7
 BRIGHTNESS_SCALE = 1.0
 
 # 上电后是否自动按 30% 亮度依次点亮 左R->左G->左B->右R->右G->右B（各 0.22s）
 BOOT_SELF_TEST = True
 
-# 电脑关机或 USB 断开后，处于 HID 模式时自动关闭灯带输出
+# 电脑关机或 USB 断开后，处于 HID 模式时自动熄灯
 USB_DISCONNECT_AUTO_OFF = True
 # ==========================================================
 
@@ -48,8 +49,11 @@ MODES = (
     ("8/8 双翼 100% 满载全白 (测温验收)", ((255, 255, 255), (255, 255, 255))),
 )
 
-PINS = (board.GP2, board.GP3, board.GP4, board.GP5, board.GP6, board.GP7)
-outputs = [pwmio.PWMOut(pin, frequency=PWM_FREQUENCY_HZ, duty_cycle=0) for pin in PINS]
+pin_left = digitalio.DigitalInOut(board.GP2)
+pin_left.direction = digitalio.Direction.OUTPUT
+
+pin_right = digitalio.DigitalInOut(board.GP3)
+pin_right.direction = digitalio.Direction.OUTPUT
 
 led = None
 for _led_attr in ("LED", "GP25"):
@@ -85,19 +89,37 @@ def set_led(state):
         led.value = bool(state)
 
 
-def _to_duty(val):
-    scaled = int(val * BRIGHTNESS_SCALE * 257)
-    if scaled < 0:
+def _scale_byte(val):
+    v = int(val * BRIGHTNESS_SCALE)
+    if v < 0:
         return 0
-    if scaled > 65535:
-        return 65535
-    return scaled
+    if v > 255:
+        return 255
+    return v
+
+
+def _parse_order(order):
+    idx_map = {"R": 0, "G": 1, "B": 2}
+    up = order.upper()
+    if len(up) != 3 or set(up) != {"R", "G", "B"}:
+        return (1, 0, 2)  # fallback GRB
+    return (idx_map[up[0]], idx_map[up[1]], idx_map[up[2]])
+
+
+LEFT_IDX = _parse_order(LEFT_COLOR_ORDER)
+RIGHT_IDX = _parse_order(RIGHT_COLOR_ORDER)
+
+
+def fill_strip(pin_io, num_leds, rgb, order_idx):
+    """Build pixel buffer in target channel order and push over single-wire WS2815 protocol."""
+    scaled = (_scale_byte(rgb[0]), _scale_byte(rgb[1]), _scale_byte(rgb[2]))
+    pixel = bytes((scaled[order_idx[0]], scaled[order_idx[1]], scaled[order_idx[2]]))
+    neopixel_write.neopixel_write(pin_io, bytearray(pixel * num_leds))
 
 
 def apply_rgb(left_rgb, right_rgb):
-    for i in range(3):
-        outputs[i].duty_cycle = _to_duty(left_rgb[LEFT_RGB_ORDER[i]])
-        outputs[3 + i].duty_cycle = _to_duty(right_rgb[RIGHT_RGB_ORDER[i]])
+    fill_strip(pin_left, NUM_LEDS_LEFT, left_rgb, LEFT_IDX)
+    fill_strip(pin_right, NUM_LEDS_RIGHT, right_rgb, RIGHT_IDX)
 
 
 def blink_boot():
@@ -208,7 +230,7 @@ try:
         else:
             target_rgb = MODES[mode][1]
 
-        # 3. 刷新 PWM 与串口日志（限频不阻塞 4ms 循环）
+        # 3. 刷新 WS2815 与串口日志
         if target_rgb != last_applied_rgb:
             apply_rgb(target_rgb[0], target_rgb[1])
             last_applied_rgb = target_rgb
@@ -228,8 +250,9 @@ try:
 
         time.sleep(0.004)
 finally:
-    for pwm in outputs:
-        pwm.deinit()
+    apply_rgb((0, 0, 0), (0, 0, 0))
+    pin_left.deinit()
+    pin_right.deinit()
     if led is not None:
         led.deinit()
     if btn is not None:
