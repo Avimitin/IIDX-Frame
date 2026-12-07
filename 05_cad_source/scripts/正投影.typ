@@ -1,0 +1,8 @@
+#set page(width: 420mm, height: 297mm, margin: 0mm)
+#place(top + left, image("审阅图_1.svg", width: 420mm))
+#pagebreak()
+#place(top + left, image("审阅图_2.svg", width: 420mm))
+#pagebreak()
+#place(top + left, image("审阅图_3.svg", width: 420mm))
+#pagebreak()
+#place(top + left, image("审阅图_4.svg", width: 420mm))

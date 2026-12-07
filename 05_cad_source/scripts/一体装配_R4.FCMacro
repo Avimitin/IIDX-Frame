@@ -1,0 +1,564 @@
+import FreeCAD as A
+import FreeCADGui as G
+import Part
+from PySide import QtCore
+from pathlib import Path
+import json
+import math
+import os
+import traceback
+
+D = Path(os.environ['IIDX_CAD_REVIEW'])
+V = A.Vector
+O = V(0, 0, 0)
+X = V(1, 0, 0)
+Y = V(0, 1, 0)
+Z = V(0, 0, 1)
+
+
+def xf(s, origin, a, b, c):
+    m = A.Matrix()
+    for i in range(3):
+        for j, v in enumerate([a, b, c, origin]):
+            setattr(m, 'A%d%d' % (i + 1, j + 1), v[i])
+    return s.transformed(m)
+
+
+def wire(pts):
+    q = [V(*p) for p in pts]
+    return Part.makePolygon(q + [q[0]])
+
+
+def plate(pts, h, z=0.0):
+    return Part.Face(wire([(x, y, z) for x, y in pts])).extrude(Z * h)
+
+
+def holed_solid(item, h, z=0.0):
+    f = Part.Face([wire([(px, py, z) for px, py in item['ext']])] + [wire([(px, py, z) for px, py in r]) for r in item['holes']])
+    if not f.isValid():
+        s = plate(item['ext'], h, z)
+        for r in item['holes']:
+            s = s.cut(plate(r, h + 0.1, z - 0.05))
+        return s
+    return f.extrude(Z * h)
+
+
+def deco_compound_3d(items, base, u_vec, axis_vec, dx_vec):
+    faces = []
+    for it in items:
+        def w3(pts):
+            q = [base + u_vec * px + axis_vec * py for px, py in pts]
+            return Part.makePolygon(q + [q[0]])
+
+        f = Part.Face([w3(it['ext'])] + [w3(r) for r in it['holes']])
+        if not f.isValid():
+            f = Part.Face(w3(it['ext']))
+            for r in it['holes']:
+                f = f.cut(Part.Face(w3(r)))
+        faces.append(f)
+    return shifted(Part.makeCompound(faces), dx_vec)
+
+
+def shifted(s, v):
+    p = s.copy()
+    p.translate(v)
+    return p
+
+
+def rect(x1, y1, x2, y2, z, h):
+    return Part.makeBox(x2 - x1, y2 - y1, h, V(x1, y1, z))
+
+
+def chevron_groove_pts(h, sign=1):
+    t225 = math.sqrt(2.0) - 1.0
+    s2 = h / math.sqrt(2.0)
+    pts_left = [
+        (-724.0 - h, -75.0),
+        (-724.0 + h, -75.0),
+        (-724.0 + h, 18.0 - h * t225),
+        (-662.0 + s2, 80.0 - s2),
+        (-662.0 - s2, 80.0 + s2),
+        (-724.0 - h, 18.0 + h * t225),
+    ]
+    if sign > 0:
+        return pts_left
+    return [(-x, y) for x, y in reversed(pts_left)]
+
+
+def build_extruded_yz_along_x(pts_yz, x_min, x_max):
+    pts_3d = [(x_min, yy, zz) for yy, zz in pts_yz]
+    return Part.Face(wire(pts_3d)).extrude(V(x_max - x_min, 0.0, 0.0))
+
+
+def build_extruded_xz_along_y(pts_xz, y_min, y_max):
+    pts_3d = [(xx, y_min, zz) for xx, zz in pts_xz]
+    return Part.Face(wire(pts_3d)).extrude(V(0.0, y_max - y_min, 0.0))
+
+
+def make():
+    d = A.newDocument('IIDX_R4')
+    d.Label = 'R4｜磁吸换画顶牌与闪电外廓双翼'
+
+    def group(name, label):
+        g = d.addObject('App::DocumentObjectGroup', name)
+        g.Label = label
+        return g
+
+    g_rail = group('Support', '01  安装定位｜上部型材参考')
+    g_tiles = group('Tiles', '02  顶牌主板｜五块一体打印件 P1–P5')
+    g_mounts = group('Mounts', '03  固定卡槽与托座｜上槽 U×5 · 下座 B×5 · 背条 J×8')
+    g_bezels = group('Bezels', '04  磁吸快拆压框｜下压条 M×5 · 侧压条 S×2（空格显隐）')
+    g_sheets = group('PosterStack', '05  换画片组｜1280×240 哑白PVC底 + 彩印透明片 + PET护片')
+    g_wings = group('Wings', '06  透明侧翼｜4 mm 浇铸 PMMA · 五孔')
+    g_core = group('CoreMotif', '07  R4 主光带｜机甲折钩与水平断口')
+    g_ring = group('OuterRing', '08  R4 分段外廓灯线｜六段等宽 4.5 mm（空格显隐）')
+    g_deco = group('RearDeco', '09  R4 后背实心字标｜beatmania IIDX 与机甲纹（空格显隐）')
+
+    def put(name, label, s, g, color, trans=0, edges=True):
+        ob = d.addObject('Part::Feature', name)
+        ob.Label = label
+        ob.Shape = s
+        g.addObject(ob)
+        ob.ViewObject.ShapeColor = color
+        ob.ViewObject.LineColor = (0.12, 0.16, 0.19)
+        ob.ViewObject.LineWidth = 1.0
+        ob.ViewObject.DisplayMode = 'Flat Lines' if edges else 'Shaded'
+        ob.ViewObject.Transparency = trans
+        return ob
+
+    OUT_CAD = D.parent
+    OUT_PREV = OUT_CAD / 'preview'
+    OUT_PREV.mkdir(parents=True, exist_ok=True)
+    cfg = json.loads((D / '轮廓_mm.json').read_text())
+    native = json.loads((D.parents[1] / '01_frame/reference/完整稿_V43.json').read_text())['entities']
+
+    def coord(p):
+        return V(p['x'], -p['z'], p['y'] - 90.0)
+
+    axis = V(0.0, -0.5, math.sqrt(3.0) / 2.0)
+    n = X.cross(axis)
+    u = V(0.0, -math.sqrt(3.0) / 2.0, -0.5)
+    beam = next(e for e in native if e['name'].startswith('顶牌横梁'))
+    bc = (coord(beam['sp']) + coord(beam['ep'])) * 0.5
+    surface = bc + axis * 90.0 + n * 21.0
+
+    def mounted(s):
+        return xf(s, surface, X, axis, n)
+
+    # 1. 2020 Reference Frame Profiles (column-shortened -90 mm reference)
+    slot = [(-10, -10), (-3.1, -10), (-3.1, -8), (-5.5, -8), (-5.5, -6.4), (-3.3, -4), (3.3, -4), (5.5, -6.4), (5.5, -8), (3.1, -8), (3.1, -10)]
+    outline_2020 = []
+    for k in range(4):
+        for sx, sy in slot:
+            px, py = sx, sy
+            for _ in range(k):
+                px, py = -py, px
+            outline_2020.append((px, py))
+
+    for j, e in enumerate(native):
+        if e['type'] != 'Profile' or ('2020' not in e.get('productName', '') and '2020' not in e.get('model', '')):
+            continue
+        a, b = coord(e['sp']), coord(e['ep'])
+        v = b - a
+        length = v.Length
+        v.normalize()
+        if '翼后缘梁' in e['name']:
+            length += 1190.0 - 1189.4235027
+        h = axis if abs(v.x) > 0.9 else X
+        s = xf(plate(outline_2020, length), a, h, v.cross(h), v)
+        put('Rail' + str(j), e['name'].split('-2020')[0] + '（定位）', s, g_rail, (0.57, 0.61, 0.64), edges=False)
+
+    # 2. Marquee Base Tiles P1..P5
+    def boundary(t):
+        c = t * (math.sqrt(2.0) - 1.0)
+        return [
+            (-740.0 + t, -130.0 + t),
+            (740.0 - t, -130.0 + t),
+            (740.0 - t, 37.0 - c),
+            (647.0 - c, 130.0 - t),
+            (-647.0 + c, 130.0 - t),
+            (-740.0 + t, 37.0 - c),
+        ]
+
+    boundaries = [-740.0, -444.0, -148.0, 148.0, 444.0, 740.0]
+    bezel_x = [-604.8, -420.8, -348.4, -164.4, -92.0, 92.0, 164.4, 348.4, 420.8, 604.8]
+    tiles = []
+    mounts = []
+    volumes = {}
+
+    for i, (lo, hi) in enumerate(zip(boundaries, boundaries[1:])):
+        x1 = lo + (0.12 if i > 0 else 0.0)
+        x2 = hi - (0.12 if i < 4 else 0.0)
+
+        def slab(t, z, h):
+            return plate(boundary(t), h, z).common(rect(x1 + t, -150.0, x2 - t, 150.0, z, h))
+
+        body_local = slab(0.0, -2.0, 2.0)
+        rim = slab(3.0, -6.4, 4.4).cut(slab(5.8, -6.5, 4.6))
+        body_local = body_local.fuse(rim)
+        body_local = body_local.fuse(rect(x1 + 6.0, 22.0, x2 - 6.0, 24.8, -6.4, 4.4))
+
+        if i == 0:
+            body_local = body_local.fuse(plate(boundary(0.0), 3.2, -3.2).common(rect(x1, -150.0, -640.0, 150.0, -3.2, 3.2)))
+        elif i == 4:
+            body_local = body_local.fuse(plate(boundary(0.0), 3.2, -3.2).common(rect(640.0, -150.0, x2, 150.0, -3.2, 3.2)))
+
+        mid = 0.5 * (lo + hi)
+        holes = [-618.0, -491.0] if i == 0 else ([491.0, 618.0] if i == 4 else [mid - 74.0, mid + 74.0])
+        for x in holes:
+            mounts.append(x)
+            body_local = body_local.fuse(rect(x - 1.5, -111.0, x + 1.5, 94.0, -6.4, 4.4))
+            body_local = body_local.fuse(rect(x - 13.0, -99.0, x + 13.0, -81.0, -11.0, 9.0))
+
+        for seam, sgn in [(lo, 1.0), (hi, -1.0)]:
+            if abs(seam) == 740.0:
+                continue
+            for y in (-43.0, 82.0):
+                xx = seam + sgn * 15.0
+                body_local = body_local.fuse(rect(xx - 10.0, y - 8.0, xx + 10.0, y + 8.0, -8.0, 6.0))
+                body_local = body_local.cut(Part.makeCylinder(2.05, 5.1, V(xx, y, -8.1)))
+
+        for xb in bezel_x:
+            if x1 + 1.0 < xb < x2 - 1.0:
+                body_local = body_local.fuse(rect(xb - 7.0, 120.5, xb + 7.0, 130.0, -6.4, 6.4))
+                body_local = body_local.cut(Part.makeCylinder(3.40, 4.2, V(xb, 126.25, -6.6)))
+                body_local = body_local.cut(Part.makeCylinder(1.70, 6.8, V(xb, 126.25, -6.6)))
+                body_local = body_local.fuse(rect(xb - 7.0, -130.0, xb + 7.0, -120.5, -6.4, 6.4))
+                body_local = body_local.cut(Part.makeCylinder(2.05, 5.0, V(xb, -126.0, -4.8)))
+
+        if i in (0, 4):
+            sgn = 1.0 if i == 0 else -1.0
+            xs_s = -644.6 * sgn
+            for ym in (-45.0, 45.0):
+                body_local = body_local.cut(Part.makeCylinder(3.125, 2.3, V(xs_s, ym, -3.3)))
+            for yp in (-85.0, 85.0):
+                body_local = body_local.cut(Part.makeCylinder(1.30, 2.4, V(xs_s, yp, -2.2)))
+            w_in = wire([(x, y, -0.80) for x, y in chevron_groove_pts(0.60, sign=sgn)])
+            w_out = wire([(x, y, 0.02) for x, y in chevron_groove_pts(1.42, sign=sgn)])
+            groove = Part.makeLoft([w_in, w_out], True, True)
+            body_local = body_local.cut(groove)
+
+        for x in holes:
+            body_local = body_local.cut(Part.makeCylinder(2.85, 11.4, V(x, -90.0, -11.2)))
+            body_local = body_local.cut(Part.makeCone(2.85, 5.70, 2.85, V(x, -90.0, -2.75)))
+
+        body_local = body_local.removeSplitter()
+        assert len(body_local.Solids) == 1 and body_local.isValid(), f'Tile P{i + 1} invalid!'
+        typ = '一体左端' if i == 0 else '一体右端' if i == 4 else '中板'
+        ob = put(f'P{i + 1}', f'P{i + 1}｜{typ}', mounted(body_local), g_tiles, (0.21, 0.25, 0.28), edges=False)
+        tiles.append(ob)
+        volumes[f'P{i + 1}'] = round(body_local.Volume / 1000.0, 2)
+
+    # 3. Fixed Hardware Brackets: U x 5, B x 5, J x 8
+    u_centers = [-512.8, -256.4, 0.0, 256.4, 512.8]
+    u_base = build_extruded_yz_along_x(
+        [(122.5, 0.0), (130.0, 0.0), (130.0, 5.60), (114.4, 5.60), (113.0, 4.20), (113.0, 1.90), (122.5, 1.90)],
+        -128.1, 128.1,
+    )
+    for xl in (-92.0, 92.0):
+        u_base = u_base.cut(Part.makeCylinder(2.05, 4.3, V(xl, 126.25, -0.1)))
+    u_base = u_base.removeSplitter()
+    assert len(u_base.Solids) == 1 and u_base.isValid()
+    volumes['Ux5'] = round(u_base.Volume * 5.0 / 1000.0, 2)
+    for k, xc in enumerate(u_centers, 1):
+        put(f'U{k}', f'U{k}｜上固定卡槽条', mounted(shifted(u_base, V(xc, 0.0, 0.0))), g_mounts, (0.31, 0.36, 0.40), edges=True)
+
+    b_base = rect(-128.1, -130.0, 128.1, -122.0, 0.0, 2.40)
+    for xl in (-92.0, 92.0):
+        b_base = b_base.cut(Part.makeCylinder(1.70, 2.6, V(xl, -126.0, -0.1)))
+        b_base = b_base.cut(Part.makeCylinder(3.20, 1.1, V(xl, -126.0, 1.40)))
+    for xm in (-46.0, 46.0):
+        b_base = b_base.cut(Part.makeCylinder(3.125, 2.25, V(xm, -126.0, 0.25)))
+        b_base = b_base.cut(Part.makeCylinder(1.10, 2.6, V(xm, -126.0, -0.1)))
+    b_base = b_base.removeSplitter()
+    assert len(b_base.Solids) == 1 and b_base.isValid()
+    volumes['Bx5'] = round(b_base.Volume * 5.0 / 1000.0, 2)
+    for k, xc in enumerate(u_centers, 1):
+        put(f'B{k}', f'B{k}｜下承重磁座条', mounted(shifted(b_base, V(xc, 0.0, 0.0))), g_mounts, (0.47, 0.52, 0.57), edges=True)
+
+    j_base = rect(-23.0, -7.0, 23.0, 7.0, 0.0, 3.0)
+    j_base = j_base.cut(Part.makeCylinder(1.80, 3.2, V(-15.0, 0.0, -0.1)))
+    j_base = j_base.cut(Part.makeCylinder(1.80, 3.2, V(15.0, 0.0, -0.1)))
+    j_base = j_base.removeSplitter()
+    volumes['Jx8'] = round(j_base.Volume * 8.0 / 1000.0, 2)
+    for idx, seam in enumerate(boundaries[1:-1]):
+        for h_idx, yj in enumerate((-43.0, 82.0)):
+            put(f'J{idx + 1}{h_idx + 1}', f'J｜背面拼缝压条 {idx + 1}-{h_idx + 1}', mounted(shifted(j_base, V(seam, yj, -11.0))), g_mounts, (0.40, 0.44, 0.48), edges=False)
+
+    # 4. Magnetic Quick-Release Bezels: M x 5, S x 2
+    m_base = build_extruded_yz_along_x(
+        [
+            (-131.6, -1.20), (-130.0, -1.20), (-130.0, 2.65), (-121.8, 2.65),
+            (-121.8, 0.80), (-113.0, 0.80), (-113.0, 4.20), (-114.4, 5.60), (-131.6, 5.60),
+        ],
+        -128.1, 128.1,
+    )
+    for xm in (-46.0, 46.0):
+        m_base = m_base.cut(Part.makeCylinder(3.125, 2.2, V(xm, -126.0, 2.60)))
+    for xl in (-92.0, 92.0):
+        m_base = m_base.cut(Part.makeCylinder(4.00, 1.7, V(xl, -126.0, 2.60)))
+    m_base = m_base.removeSplitter()
+    assert len(m_base.Solids) == 1 and m_base.isValid()
+    volumes['Mx5'] = round(m_base.Volume * 5.0 / 1000.0, 2)
+    for k, xc in enumerate(u_centers, 1):
+        put(f'M{k}', f'M{k}｜下磁吸快拆压条', mounted(shifted(m_base, V(xc, 0.0, 0.0))), g_bezels, (0.31, 0.36, 0.40), edges=True)
+
+    s_right = build_extruded_xz_along_y(
+        [(641.2, 0.0), (648.0, 0.0), (648.0, 5.60), (635.4, 5.60), (634.0, 4.20), (634.0, 0.80), (641.2, 0.80)],
+        -112.7, 112.7,
+    )
+    for ym in (-45.0, 45.0):
+        s_right = s_right.cut(Part.makeCylinder(3.125, 2.2, V(644.6, ym, -0.05)))
+    for yp in (-85.0, 85.0):
+        pin = Part.makeCylinder(1.10, 1.45, V(644.6, yp, -1.40)).fuse(Part.makeCone(0.70, 1.10, 0.40, V(644.6, yp, -1.80)))
+        s_right = s_right.fuse(pin)
+    s_right = s_right.removeSplitter()
+    assert len(s_right.Solids) == 1 and s_right.isValid()
+    volumes['Sx2'] = round(s_right.Volume * 2.0 / 1000.0, 2)
+    put('SR', 'SR｜右磁吸侧压条', mounted(s_right), g_bezels, (0.31, 0.36, 0.40), edges=True)
+    s_left = s_right.rotated(O, Z, 180.0)
+    put('SL', 'SL｜左磁吸侧压条', mounted(s_left), g_bezels, (0.31, 0.36, 0.40), edges=True)
+
+    # 5. Poster Sandwich Layers: 1280 x 240 mm (Y in [-122, +118])
+    # Solid thin plates avoid Z-fighting with P1-P5 seams and M5 countersinks in GL overview.
+    for name, lbl, z0, thick, col, tr in [
+        ('WhitePVC', '01｜0.5mm 哑白硬质PVC背衬 1280×240', 0.15, 0.45, (0.94, 0.94, 0.90), 0),
+        ('PrintSheet', '02｜定制彩印透明PVC片 1280×240（示意）', 0.72, 0.28, (0.78, 0.85, 0.88), 18),
+        ('PETShield', '03｜可选 0.5mm 高透PET前护片 1280×240', 1.12, 0.25, (0.88, 0.94, 0.97), 72),
+    ]:
+        sheet_solid = rect(-640.0, -122.0, 640.0, 118.0, z0, thick)
+        put(name, lbl, mounted(sheet_solid), g_sheets, col, trans=tr, edges=False)
+
+    # 6. Wings & R4 Motifs
+    wing_objs = []
+    for side, hand in [(-1, 'L'), (1, 'R')]:
+        p = next(e for e in native if e['type'] == 'Panel' and e['name'].startswith(('左' if side < 0 else '右') + '-P01'))
+        base = coord(p['position']) - u * 187.5 - axis * 630.0
+
+        def wface(pts):
+            return Part.Face(wire([list(base + u * px + axis * py) for px, py in pts]))
+
+        dx = X * side
+        pol = cfg['wing']
+        ws = wface(pol[0]).extrude(dx * 4.0)
+        for hole in pol[1:6]:
+            ws = ws.cut(wface(hole).extrude(dx * 4.0))
+        for k, motif in enumerate(pol[6:]):
+            lbl_core = ('上段机甲折钩', '中段阶跃主带', '下段底座光块')[k] if k < 3 else f'主光带 {k + 1}'
+            put(f'{hand}Core{k}', f'{hand}｜{lbl_core}', shifted(wface(motif), dx * (-0.015)), g_core, (0.19, 0.82, 0.92), edges=False)
+        for k, pts in enumerate(cfg['accents']):
+            put(f'{hand}Ring{k}', f'{hand}｜外廓灯线 {k + 1}', shifted(wface(pts), dx * (-0.015)), g_ring, (0.28, 0.92, 0.98), edges=False)
+        decos = cfg['deco_R'] if hand == 'R' else cfg['deco_L']
+        put(f'{hand}Deco', f'{hand}｜实心字标 beatmania IIDX', deco_compound_3d(decos, base, u, axis, dx * (-0.03)), g_deco, (0.14, 0.76, 0.88), edges=False)
+        ob = put(f'{hand}Wing', f'{hand}｜透明 PMMA 4mm · 五孔', ws, g_wings, (0.62, 0.77, 0.81), trans=74, edges=True)
+        wing_objs.append(ob)
+
+    d.recompute()
+
+    check = {
+        '版本': 'R4_磁吸快拆顶牌与闪电外廓双翼',
+        '板总宽高_mm': [1480, 260],
+        '换画片净尺寸_mm': [1280, 240],
+        '可视窗口_mm': [1268, 226],
+        '分缝X_mm': boundaries[1:-1],
+        '每条拼缝_mm': 0.24,
+        '装配BREP体积_cm3': volumes,
+        'M5孔X_mm': mounts,
+        'M5孔Y_mm': -90.0,
+        '板端至同侧翼板实体最短距离_mm': [round(o.Shape.distToShape(w.Shape)[0], 2) for o, w in zip([tiles[0], tiles[-1]], wing_objs)],
+        '顶牌基准面中心_FreeCAD_mm': [round(c, 3) for c in surface],
+    }
+    (D / 'CAD复核.json').write_text(json.dumps(check, ensure_ascii=False, indent=2))
+
+    # Configure Document 1 camera & render 装配轴测_R4.png + 顶牌局部轴测_R4.png
+    view = G.activeDocument().activeView()
+    look = V(0.97, -1.65, 0.32)
+    screen_x = Z.cross(look)
+    screen_x.normalize()
+    rot = A.Rotation(screen_x, look.cross(screen_x), look, 'ZXY')
+    G.activateWorkbench('PartWorkbench')
+    view.setCameraType('Orthographic')
+    G.updateGui()
+    view.setCameraOrientation(rot.Q)
+
+    def render_main():
+        try:
+            G.getMainWindow().showMaximized()
+            view.fitAll()
+            view.zoomIn()
+            G.updateGui()
+            d.saveAs(str(OUT_CAD / '01_磁吸换画顶牌与外廓双翼_R4.FCStd'))
+            import Import
+            export_list = [o for o in d.Objects if o.isDerivedFrom('Part::Feature') and not o.Shape.isNull()]
+            Import.export(export_list, str(OUT_CAD / '一体顶牌与双翼_R4.step'))
+            view.saveImage(str(OUT_PREV / '装配轴测_R4.png'), 1800, 1180, 'White')
+
+            # Tight close-up on Left Marquee Corner (P1 + SL + U1 + B1 + M1 + mecha groove + sheets)
+            import re
+            focus_look = V(0.75, -1.75, 0.26)
+            sx = Z.cross(focus_look)
+            sx.normalize()
+            frot = A.Rotation(sx, focus_look.cross(sx), focus_look, 'ZXY')
+            view.setCameraOrientation(frot.Q)
+            G.updateGui()
+            vdir = view.getViewDirection()
+            target = surface + X * (-605.0)
+            cpos = target - vdir * 2200.0
+            cam_txt = view.getCamera()
+            cam_txt = re.sub(r'position\s+[^\n]+', f'position {cpos.x:.3f} {cpos.y:.3f} {cpos.z:.3f}', cam_txt)
+            cam_txt = re.sub(r'focalDistance\s+[^\n]+', 'focalDistance 2200', cam_txt)
+            cam_txt = re.sub(r'height\s+[^\n]+', 'height 330', cam_txt)
+            cam_txt = re.sub(r'nearDistance\s+[^\n]+', 'nearDistance 100', cam_txt)
+            cam_txt = re.sub(r'farDistance\s+[^\n]+', 'farDistance 6000', cam_txt)
+            view.setCamera(cam_txt)
+            G.updateGui()
+            view.saveImage(str(OUT_PREV / '顶牌局部轴测_R4.png'), 1600, 900, 'White')
+            (D / '生成完成.txt').write_text('ok')
+            QtCore.QTimer.singleShot(800, build_compare_and_detail)
+        except Exception:
+            (D / '生成错误.txt').write_text(traceback.format_exc())
+            os._exit(1)
+
+    def build_compare_and_detail():
+        try:
+            # Document 2: Side-by-side comparison (R3 vs R4 Core Only vs R4 Full Outer Frame + 2020 Struts)
+            cmp_doc = A.newDocument('IIDX_Wing_R3_R4')
+            cmp_doc.Label = '侧翼对照｜R3 旧版 vs R4 主带 vs R4 外廓完整版'
+            # Include projected 2020 rear rail & diagonal brace rectangles behind wing for visual occlusion verification
+            brace_pts = [(75.0, 324.84), (85.0, 342.16), (396.8, 162.16), (386.8, 144.84)]
+            rear_pts = [(65.0, -29.4), (85.0, -29.4), (85.0, 1160.0), (65.0, 1160.0)]
+
+            variants = [
+                ('A_R3', 'A｜R3 旧版（短钩＋斜撑穿过）', [cfg['r3_upper'], cfg['r3_lower']], cfg['r3_accents']),
+                ('B_R4Core', 'B｜R4 方案3 纯主光带（折钩＋斜撑槽底座）', cfg['wing'][6:], []),
+                ('C_R4Full', 'C｜R4 最终定稿版（全延底＋实心字标）', cfg['wing'][6:], cfg['accents']),
+            ]
+            for idx, (gname, glabel, cores, accs) in enumerate(variants):
+                grp = cmp_doc.addObject('App::DocumentObjectGroup', gname)
+                grp.Label = glabel
+                dx = -440.0 + idx * 440.0
+
+                def add_cmp(name, sh, col, tr=0):
+                    obj = cmp_doc.addObject('Part::Feature', name)
+                    grp.addObject(obj)
+                    obj.Shape = shifted(sh, V(dx - 217.5, -630.0, 0.0))
+                    obj.ViewObject.ShapeColor = col
+                    obj.ViewObject.DisplayMode = 'Shaded'
+                    obj.ViewObject.Transparency = tr
+                    return obj
+
+                # Reference 2020 struts behind the wing
+                add_cmp('StrutBrace', plate(brace_pts, 4.0, -10.0), (0.55, 0.58, 0.60), tr=35)
+                add_cmp('StrutRear', plate(rear_pts, 4.0, -10.0), (0.55, 0.58, 0.60), tr=35)
+
+                ps = plate(cfg['wing'][0], 4.0, -4.0)
+                for h in cfg['wing'][1:6]:
+                    ps = ps.cut(plate(h, 4.0, -4.0))
+                add_cmp('Plate', ps, (0.21, 0.26, 0.30))
+                for j, pts in enumerate(cores):
+                    ob = add_cmp(f'Core{j}', plate(pts, 0.2, 0.05), (0.19, 0.85, 0.94))
+                    ob.Label = f'主光带 {j + 1}'
+                for j, pts in enumerate(accs):
+                    ob = add_cmp(f'Ring{j}', plate(pts, 0.2, 0.08), (0.42, 0.95, 0.98))
+                    ob.Label = f'外廓灯线 {j + 1}'
+                if gname == 'C_R4Full':
+                    ob = add_cmp('DecoSolid', Part.makeCompound([holed_solid(it, 0.2, 0.12) for it in cfg['deco_R']]), (0.72, 0.97, 1.00))
+                    ob.Label = '实心字标与机甲纹'
+
+            cmp_doc.recompute()
+
+            def render_compare():
+                try:
+                    cv = G.getDocument(cmp_doc.Name).activeView()
+                    cv.setCamera(
+                        '#Inventor V2.1 ascii\n\nOrthographicCamera {\n'
+                        '  viewportMapping ADJUST_CAMERA\n'
+                        '  position 10 0 2000\n'
+                        '  orientation 0 0 1 0\n'
+                        '  nearDistance 100\n'
+                        '  farDistance 4000\n'
+                        '  focalDistance 2000\n'
+                        '  height 1420\n}\n'
+                    )
+                    G.updateGui()
+                    cmp_doc.saveAs(str(OUT_CAD / '02_侧翼R3与R4同尺度对照.FCStd'))
+                    cv.saveImage(str(OUT_PREV / '侧翼对照预览_R4.png'), 1800, 1100, 'White')
+                    QtCore.QTimer.singleShot(300, build_detail)
+                except Exception:
+                    (D / '局部错误.txt').write_text(traceback.format_exc())
+                    os._exit(1)
+
+            def build_detail():
+                try:
+                    # Document 4: Nose detail with A, B, C 4.50 mm Draft linear dimensions
+                    import Draft
+                    det = A.newDocument('IIDX_R4_Width')
+                    det.Label = '折钩局部｜法向 4.50mm 线宽实测'
+                    dg = det.addObject('App::DocumentObjectGroup', 'Engrave')
+                    dg.Label = '主光带与分段外廓｜加工面'
+                    bx1, by1, bx2, by2 = cfg['detail_box']
+                    bg = det.addObject('Part::Feature', 'Background')
+                    bg.Label = '局部取景底色'
+                    bg.Shape = plate([(bx1, by1), (bx2, by1), (bx2, by2), (bx1, by2)], 0.12, -0.12)
+                    bg.ViewObject.ShapeColor = (0.16, 0.20, 0.23)
+                    bg.ViewObject.DisplayMode = 'Shaded'
+                    for k, pts in enumerate(cfg['detail']):
+                        ob = det.addObject('Part::Feature', f'Region{k}')
+                        dg.addObject(ob)
+                        ob.Label = '主带' if k == 0 else f'外廓 {k}'
+                        ob.Shape = plate(pts, 0.2, 0.05)
+                        ob.ViewObject.ShapeColor = (0.35, 0.91, 0.95)
+                        ob.ViewObject.DisplayMode = 'Shaded'
+                    for probe, off in zip(cfg['probes'], [(-14, 0), (-12, 12), (10, 12)]):
+                        pa, pb = (V(x, y, 0.30) for x, y in probe['points'])
+                        dim = Draft.make_linear_dimension(pa, pb, (pa + pb) * 0.5 + V(*off, 0.0))
+                        dim.Label = f"{probe['label']}｜{probe['width']:.2f} mm 法向宽"
+                        dim.ViewObject.FontSize = 4.5
+                        dim.ViewObject.ArrowSizeEnd = 1.0
+                        for prop in ('LineColor', 'TextColor'):
+                            if prop in dim.ViewObject.PropertiesList:
+                                setattr(dim.ViewObject, prop, (0.95, 0.55, 0.18))
+                    det.recompute()
+
+                    def render_detail():
+                        try:
+                            dv = G.getDocument(det.Name).activeView()
+                            dv.setCamera(
+                                '#Inventor V2.1 ascii\n\nOrthographicCamera {\n'
+                                '  viewportMapping ADJUST_CAMERA\n'
+                                '  position 272.5 1182.5 1000\n'
+                                '  orientation 0 0 1 0\n'
+                                '  nearDistance 50\n'
+                                '  farDistance 2500\n'
+                                '  focalDistance 1000\n'
+                                '  height 230\n}\n'
+                            )
+                            G.updateGui()
+                            det.saveAs(str(OUT_CAD / '04_折钩局部与法向线宽实测_R4.FCStd'))
+                            dv.saveImage(str(OUT_PREV / '折钩等宽局部_R4.png'), 1400, 950, 'White')
+                            (D / '局部完成.txt').write_text('ok')
+                            for dn in list(A.listDocuments()):
+                                A.closeDocument(dn)
+                            QtCore.QTimer.singleShot(250, lambda: os._exit(0))
+                        except Exception:
+                            (D / '局部错误.txt').write_text(traceback.format_exc())
+                            os._exit(1)
+
+                    QtCore.QTimer.singleShot(1200, render_detail)
+                except Exception:
+                    (D / '局部错误.txt').write_text(traceback.format_exc())
+                    os._exit(1)
+
+            QtCore.QTimer.singleShot(1200, render_compare)
+        except Exception:
+            (D / '局部错误.txt').write_text(traceback.format_exc())
+            os._exit(1)
+
+    QtCore.QTimer.singleShot(1500, render_main)
+
+
+try:
+    make()
+except Exception:
+    (D / '生成错误.txt').write_text(traceback.format_exc())
+    os._exit(1)

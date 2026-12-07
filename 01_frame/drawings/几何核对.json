@@ -1,0 +1,77 @@
+[
+  {
+    "part": "R01",
+    "solid_valid": true,
+    "bbox_mm": [
+      1190.0,
+      20.000000000000004,
+      20.0
+    ],
+    "volume_mm3": 202172.85837904428,
+    "projection_method": "first_angle",
+    "views": {
+      "front": {
+        "visible": 39,
+        "hidden": 144
+      },
+      "top": {
+        "visible": 117,
+        "hidden": 103
+      },
+      "left": {
+        "visible": 77,
+        "hidden": 77
+      }
+    }
+  },
+  {
+    "part": "R02",
+    "solid_valid": true,
+    "bbox_mm": [
+      360.00000000000006,
+      20.000000000000018,
+      20.0
+    ],
+    "volume_mm3": 59488.39862329998,
+    "projection_method": "first_angle",
+    "views": {
+      "front": {
+        "visible": 41,
+        "hidden": 143
+      },
+      "top": {
+        "visible": 201,
+        "hidden": 63
+      },
+      "left": {
+        "visible": 77,
+        "hidden": 77
+      }
+    }
+  },
+  {
+    "part": "R03",
+    "solid_valid": true,
+    "bbox_mm": [
+      84.0,
+      30.0,
+      30.0
+    ],
+    "volume_mm3": 25587.7398595148,
+    "projection_method": "first_angle",
+    "views": {
+      "front": {
+        "visible": 31,
+        "hidden": 235
+      },
+      "top": {
+        "visible": 31,
+        "hidden": 227
+      },
+      "left": {
+        "visible": 97,
+        "hidden": 97
+      }
+    }
+  }
+]
