@@ -7,7 +7,7 @@
 - **磁吸快拆 3D 打印顶牌**：全套免支撑 PETG 打印，正面免工具 3 秒磁吸换画（1280 × 240 mm）。
 - **原生 `spice2x` 免焊灯控**：RP2040（CircuitPython USB HID）驱动 12V 8mm COB RGB 灯带，游戏直接识别为原生灯光设备，无需后台常驻脚本。
 
-![整机轴测渲染图](05_cad_source/preview/装配轴测_R4.png)
+![桌面整机效果预览](05_cad_source/preview/桌面整机效果.png)
 
 ---
 
@@ -66,6 +66,8 @@
   - 底衬：`0.5 mm` 哑白硬质 PVC 片（匀光打底）
   - 画面：透明 PVC / PET 正喷 UV 彩印（压框后可视区 `1268 × 226 mm`，示例见 [artwork_examples/](03_marquee_3dprint/artwork_examples/)）
   - 前护（可选）：`0.5 mm` 高透硬质 PET 保护片
+
+![顶牌画面示例（1280 × 240 mm）](03_marquee_3dprint/artwork_examples/ZINRAI_preview.png)
 
 ### 4. `spice2x` 免焊 RGB COB 灯控（约 ¥135）
 详见 [04_lighting_spice2x/LED电路组装与固件说明书.md](04_lighting_spice2x/LED电路组装与固件说明书.md) 与 [安装接线图解 PDF](04_lighting_spice2x/侧翼灯带安装与接线图解.pdf)：
