@@ -1,0 +1,594 @@
+{
+  "engine": "build123d 0.14.0 (OpenCASCADE B-Rep)",
+  "parts": {
+    "O1_右侧外半壳": {
+      "bed_size_mm": [
+        289.03,
+        260.67,
+        29.1
+      ],
+      "volume_cm3": 478.85,
+      "manifold_vol_cm3": 478.92,
+      "vol_diff_pct": 0.015,
+      "brep_faces": 161,
+      "cyl_surfaces": 19,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O1_右侧外半壳.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O1_左侧外半壳.step"
+    },
+    "O2A_右侧外半壳后段": {
+      "bed_size_mm": [
+        162.69,
+        240.0,
+        29.1
+      ],
+      "volume_cm3": 304.79,
+      "manifold_vol_cm3": 304.78,
+      "vol_diff_pct": 0.004,
+      "brep_faces": 109,
+      "cyl_surfaces": 18,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O2A_右侧外半壳后段.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O2A_左侧外半壳后段.step"
+    },
+    "O2B_右侧外半壳前条": {
+      "bed_size_mm": [
+        78.25,
+        240.0,
+        28.7
+      ],
+      "volume_cm3": 140.73,
+      "manifold_vol_cm3": 140.71,
+      "vol_diff_pct": 0.011,
+      "brep_faces": 106,
+      "cyl_surfaces": 14,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O2B_右侧外半壳前条.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O2B_左侧外半壳前条.step"
+    },
+    "O3A_右侧外半壳后段": {
+      "bed_size_mm": [
+        162.59,
+        220.0,
+        29.1
+      ],
+      "volume_cm3": 276.61,
+      "manifold_vol_cm3": 276.6,
+      "vol_diff_pct": 0.005,
+      "brep_faces": 105,
+      "cyl_surfaces": 14,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O3A_右侧外半壳后段.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O3A_左侧外半壳后段.step"
+    },
+    "O3B_右侧外半壳前条": {
+      "bed_size_mm": [
+        77.16,
+        220.0,
+        28.7
+      ],
+      "volume_cm3": 131.66,
+      "manifold_vol_cm3": 131.64,
+      "vol_diff_pct": 0.017,
+      "brep_faces": 112,
+      "cyl_surfaces": 14,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O3B_右侧外半壳前条.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O3B_左侧外半壳前条.step"
+    },
+    "O4_右侧外半壳": {
+      "bed_size_mm": [
+        289.07,
+        225.0,
+        29.1
+      ],
+      "volume_cm3": 423.23,
+      "manifold_vol_cm3": 423.2,
+      "vol_diff_pct": 0.007,
+      "brep_faces": 251,
+      "cyl_surfaces": 28,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O4_右侧外半壳.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O4_左侧外半壳.step"
+    },
+    "O5_右侧外半壳": {
+      "bed_size_mm": [
+        289.08,
+        254.62,
+        29.1
+      ],
+      "volume_cm3": 342.13,
+      "manifold_vol_cm3": 342.1,
+      "vol_diff_pct": 0.008,
+      "brep_faces": 243,
+      "cyl_surfaces": 30,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/O5_右侧外半壳.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/O5_左侧外半壳.step"
+    },
+    "I1_右侧内半壳": {
+      "bed_size_mm": [
+        289.03,
+        215.67,
+        22.0
+      ],
+      "volume_cm3": 334.16,
+      "manifold_vol_cm3": 334.25,
+      "vol_diff_pct": 0.028,
+      "brep_faces": 135,
+      "cyl_surfaces": 11,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I1_右侧内半壳.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I1_左侧内半壳.step"
+    },
+    "I2A_右侧内半壳后段": {
+      "bed_size_mm": [
+        171.35,
+        240.0,
+        22.0
+      ],
+      "volume_cm3": 280.79,
+      "manifold_vol_cm3": 280.79,
+      "vol_diff_pct": 0.001,
+      "brep_faces": 111,
+      "cyl_surfaces": 17,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I2A_右侧内半壳后段.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I2A_左侧内半壳后段.step"
+    },
+    "I2B_右侧内半壳前条": {
+      "bed_size_mm": [
+        78.46,
+        240.0,
+        22.0
+      ],
+      "volume_cm3": 123.47,
+      "manifold_vol_cm3": 123.46,
+      "vol_diff_pct": 0.011,
+      "brep_faces": 134,
+      "cyl_surfaces": 16,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I2B_右侧内半壳前条.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I2B_左侧内半壳前条.step"
+    },
+    "I3A_右侧内半壳后段": {
+      "bed_size_mm": [
+        162.61,
+        220.0,
+        22.0
+      ],
+      "volume_cm3": 244.29,
+      "manifold_vol_cm3": 244.28,
+      "vol_diff_pct": 0.005,
+      "brep_faces": 100,
+      "cyl_surfaces": 13,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I3A_右侧内半壳后段.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I3A_左侧内半壳后段.step"
+    },
+    "I3B_右侧内半壳前条": {
+      "bed_size_mm": [
+        77.36,
+        220.0,
+        22.0
+      ],
+      "volume_cm3": 115.52,
+      "manifold_vol_cm3": 115.51,
+      "vol_diff_pct": 0.01,
+      "brep_faces": 140,
+      "cyl_surfaces": 16,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I3B_右侧内半壳前条.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I3B_左侧内半壳前条.step"
+    },
+    "I4_右侧内半壳": {
+      "bed_size_mm": [
+        289.07,
+        230.0,
+        22.0
+      ],
+      "volume_cm3": 380.46,
+      "manifold_vol_cm3": 380.44,
+      "vol_diff_pct": 0.005,
+      "brep_faces": 260,
+      "cyl_surfaces": 28,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I4_右侧内半壳.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I4_左侧内半壳.step"
+    },
+    "I5_右侧内半壳": {
+      "bed_size_mm": [
+        289.08,
+        294.62,
+        22.0
+      ],
+      "volume_cm3": 363.28,
+      "manifold_vol_cm3": 363.25,
+      "vol_diff_pct": 0.007,
+      "brep_faces": 272,
+      "cyl_surfaces": 35,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/I5_右侧内半壳.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/I5_左侧内半壳.step"
+    },
+    "LED_Spine1_右侧下段中脊": {
+      "bed_size_mm": [
+        82.33,
+        261.5,
+        3.4
+      ],
+      "volume_cm3": 9.38,
+      "manifold_vol_cm3": 9.4,
+      "vol_diff_pct": 0.169,
+      "brep_faces": 100,
+      "cyl_surfaces": 8,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/LED_Spine1_右侧下段中脊.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/LED_Spine1_左侧下段中脊.step"
+    },
+    "LED_Spine2_右侧中下中脊": {
+      "bed_size_mm": [
+        83.44,
+        267.35,
+        3.4
+      ],
+      "volume_cm3": 9.55,
+      "manifold_vol_cm3": 9.57,
+      "vol_diff_pct": 0.25,
+      "brep_faces": 108,
+      "cyl_surfaces": 8,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/LED_Spine2_右侧中下中脊.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/LED_Spine2_左侧中下中脊.step"
+    },
+    "LED_Spine3_右侧腰部中脊": {
+      "bed_size_mm": [
+        104.59,
+        227.35,
+        3.4
+      ],
+      "volume_cm3": 8.24,
+      "manifold_vol_cm3": 8.26,
+      "vol_diff_pct": 0.212,
+      "brep_faces": 108,
+      "cyl_surfaces": 8,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/LED_Spine3_右侧腰部中脊.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/LED_Spine3_左侧腰部中脊.step"
+    },
+    "LED_Spine4_右侧上钩中脊": {
+      "bed_size_mm": [
+        82.47,
+        171.85,
+        3.4
+      ],
+      "volume_cm3": 6.86,
+      "manifold_vol_cm3": 6.88,
+      "vol_diff_pct": 0.36,
+      "brep_faces": 82,
+      "cyl_surfaces": 8,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/LED_Spine4_右侧上钩中脊.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/LED_Spine4_左侧上钩中脊.step"
+    },
+    "D_up1_右侧上窗导光板": {
+      "bed_size_mm": [
+        54.38,
+        194.38,
+        1.2
+      ],
+      "volume_cm3": 11.74,
+      "manifold_vol_cm3": 11.74,
+      "vol_diff_pct": 0.023,
+      "brep_faces": 9,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_up1_右侧上窗导光板.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_up1_左侧上窗导光板.step"
+    },
+    "D_up2_右侧上窗导光板": {
+      "bed_size_mm": [
+        123.06,
+        180.76,
+        1.2
+      ],
+      "volume_cm3": 12.68,
+      "manifold_vol_cm3": 12.68,
+      "vol_diff_pct": 0.008,
+      "brep_faces": 15,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_up2_右侧上窗导光板.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_up2_左侧上窗导光板.step"
+    },
+    "D_lo1_右侧下窗导光板": {
+      "bed_size_mm": [
+        54.07,
+        223.79,
+        1.2
+      ],
+      "volume_cm3": 13.38,
+      "manifold_vol_cm3": 13.38,
+      "vol_diff_pct": 0.018,
+      "brep_faces": 9,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_lo1_右侧下窗导光板.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_lo1_左侧下窗导光板.step"
+    },
+    "D_lo2_右侧下窗导光板": {
+      "bed_size_mm": [
+        55.08,
+        203.7,
+        1.2
+      ],
+      "volume_cm3": 13.07,
+      "manifold_vol_cm3": 13.07,
+      "vol_diff_pct": 0.034,
+      "brep_faces": 10,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_lo2_右侧下窗导光板.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_lo2_左侧下窗导光板.step"
+    },
+    "D_lo3_右侧下窗导光板": {
+      "bed_size_mm": [
+        55.84,
+        180.07,
+        1.2
+      ],
+      "volume_cm3": 11.05,
+      "manifold_vol_cm3": 11.05,
+      "vol_diff_pct": 0.044,
+      "brep_faces": 9,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_lo3_右侧下窗导光板.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_lo3_左侧下窗导光板.step"
+    },
+    "D_fin1_右侧前锋光刃": {
+      "bed_size_mm": [
+        13.6,
+        239.3,
+        14.5
+      ],
+      "volume_cm3": 30.62,
+      "manifold_vol_cm3": 30.62,
+      "vol_diff_pct": 0.003,
+      "brep_faces": 12,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_fin1_右侧前锋光刃.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_fin1_左侧前锋光刃.step"
+    },
+    "D_fin2_右侧前锋光刃": {
+      "bed_size_mm": [
+        13.6,
+        239.6,
+        14.5
+      ],
+      "volume_cm3": 30.66,
+      "manifold_vol_cm3": 30.66,
+      "vol_diff_pct": 0.003,
+      "brep_faces": 12,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_fin2_右侧前锋光刃.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_fin2_左侧前锋光刃.step"
+    },
+    "D_fin3_右侧前锋光刃": {
+      "bed_size_mm": [
+        13.6,
+        239.6,
+        14.5
+      ],
+      "volume_cm3": 30.66,
+      "manifold_vol_cm3": 30.66,
+      "vol_diff_pct": 0.003,
+      "brep_faces": 12,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_fin3_右侧前锋光刃.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_fin3_左侧前锋光刃.step"
+    },
+    "D_fin4_右侧前锋光刃": {
+      "bed_size_mm": [
+        13.6,
+        242.3,
+        14.5
+      ],
+      "volume_cm3": 31.0,
+      "manifold_vol_cm3": 31.0,
+      "vol_diff_pct": 0.015,
+      "brep_faces": 12,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/D_fin4_右侧前锋光刃.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/D_fin4_左侧前锋光刃.step"
+    },
+    "Plug_M5_螺孔封盖": {
+      "bed_size_mm": [
+        10.54,
+        10.54,
+        1.95
+      ],
+      "volume_cm3": 0.16,
+      "manifold_vol_cm3": 0.16,
+      "vol_diff_pct": 0.017,
+      "brep_faces": 11,
+      "cyl_surfaces": 1,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/Plug_M5_螺孔封盖.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/Plug_M5_螺孔封盖.step"
+    },
+    "Dogbone_Key_外壳前条锁扣": {
+      "bed_size_mm": [
+        12.8,
+        18.0,
+        16.5
+      ],
+      "volume_cm3": 2.76,
+      "manifold_vol_cm3": 2.76,
+      "vol_diff_pct": 0.095,
+      "brep_faces": 19,
+      "cyl_surfaces": 0,
+      "right_step": "02_wings_3dprint_R6_build123d/step/right/Dogbone_Key_外壳前条锁扣.step",
+      "left_step": "02_wings_3dprint_R6_build123d/step/left/Dogbone_Key_外壳前条锁扣.step"
+    }
+  },
+  "interference_mm3": {
+    "O1_右侧外半壳": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "O2A_右侧外半壳后段": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "O2B_右侧外半壳前条": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "O3A_右侧外半壳后段": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "O3B_右侧外半壳前条": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "O4_右侧外半壳": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "O5_右侧外半壳": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I1_右侧内半壳": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I2A_右侧内半壳后段": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I2B_右侧内半壳前条": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I3A_右侧内半壳后段": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I3B_右侧内半壳前条": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I4_右侧内半壳": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "I5_右侧内半壳": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "LED_Spine1_右侧下段中脊": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "LED_Spine2_右侧中下中脊": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "LED_Spine3_右侧腰部中脊": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "LED_Spine4_右侧上钩中脊": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_up1_右侧上窗导光板": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_up2_右侧上窗导光板": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_lo1_右侧下窗导光板": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_lo2_右侧下窗导光板": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_lo3_右侧下窗导光板": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_fin1_右侧前锋光刃": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_fin2_右侧前锋光刃": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_fin3_右侧前锋光刃": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "D_fin4_右侧前锋光刃": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "Plug_M5_螺孔封盖": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    },
+    "Dogbone_Key_外壳前条锁扣": {
+      "alu_brep": 0.0,
+      "brackets_mesh": 0.0,
+      "controller_brep": 0.0,
+      "marquee_brep": 0.0
+    }
+  },
+  "timing_sec": {
+    "build_sec": 4.04,
+    "pairwise_brep_sec": 2.89,
+    "total_sec": 13.18
+  },
+  "max_pairwise_overlap_mm3": 0.0,
+  "max_volume_diff_pct": 0.36
+}

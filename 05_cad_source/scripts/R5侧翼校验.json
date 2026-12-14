@@ -1,0 +1,596 @@
+{
+  "parts": {
+    "R1_右侧背壳": {
+      "bed_size_mm": [
+        289.03,
+        260.67,
+        32.9
+      ],
+      "volume_cm3": 623.75,
+      "est_petg_g": 792.2,
+      "left_stl": "02_wings_3dprint_R5/stl/left/R1_左侧背壳.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/R1_右侧背壳.stl"
+    },
+    "R2_右侧背壳": {
+      "bed_size_mm": [
+        289.04,
+        240.0,
+        32.9
+      ],
+      "volume_cm3": 722.26,
+      "est_petg_g": 917.3,
+      "left_stl": "02_wings_3dprint_R5/stl/left/R2_左侧背壳.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/R2_右侧背壳.stl"
+    },
+    "R3_右侧背壳": {
+      "bed_size_mm": [
+        289.06,
+        220.0,
+        32.9
+      ],
+      "volume_cm3": 670.39,
+      "est_petg_g": 851.4,
+      "left_stl": "02_wings_3dprint_R5/stl/left/R3_左侧背壳.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/R3_右侧背壳.stl"
+    },
+    "R4_右侧背壳": {
+      "bed_size_mm": [
+        289.07,
+        225.0,
+        32.9
+      ],
+      "volume_cm3": 683.11,
+      "est_petg_g": 867.5,
+      "left_stl": "02_wings_3dprint_R5/stl/left/R4_左侧背壳.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/R4_右侧背壳.stl"
+    },
+    "R5_右侧背壳": {
+      "bed_size_mm": [
+        289.08,
+        254.62,
+        32.9
+      ],
+      "volume_cm3": 600.52,
+      "est_petg_g": 762.7,
+      "left_stl": "02_wings_3dprint_R5/stl/left/R5_左侧背壳.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/R5_右侧背壳.stl"
+    },
+    "F1_右侧灯箱": {
+      "bed_size_mm": [
+        289.03,
+        260.67,
+        13.7
+      ],
+      "volume_cm3": 645.02,
+      "est_petg_g": 819.2,
+      "left_stl": "02_wings_3dprint_R5/stl/left/F1_左侧灯箱.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/F1_右侧灯箱.stl"
+    },
+    "F2_右侧灯箱": {
+      "bed_size_mm": [
+        289.04,
+        240.0,
+        13.7
+      ],
+      "volume_cm3": 794.2,
+      "est_petg_g": 1008.6,
+      "left_stl": "02_wings_3dprint_R5/stl/left/F2_左侧灯箱.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/F2_右侧灯箱.stl"
+    },
+    "F3_右侧灯箱": {
+      "bed_size_mm": [
+        289.06,
+        220.0,
+        13.7
+      ],
+      "volume_cm3": 724.59,
+      "est_petg_g": 920.2,
+      "left_stl": "02_wings_3dprint_R5/stl/left/F3_左侧灯箱.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/F3_右侧灯箱.stl"
+    },
+    "F4_右侧灯箱": {
+      "bed_size_mm": [
+        289.07,
+        225.0,
+        13.7
+      ],
+      "volume_cm3": 749.4,
+      "est_petg_g": 951.7,
+      "left_stl": "02_wings_3dprint_R5/stl/left/F4_左侧灯箱.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/F4_右侧灯箱.stl"
+    },
+    "F5_右侧灯箱": {
+      "bed_size_mm": [
+        289.08,
+        254.62,
+        13.7
+      ],
+      "volume_cm3": 628.98,
+      "est_petg_g": 798.8,
+      "left_stl": "02_wings_3dprint_R5/stl/left/F5_左侧灯箱.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/F5_右侧灯箱.stl"
+    },
+    "M1_右侧装甲边框": {
+      "bed_size_mm": [
+        157.83,
+        279.26,
+        2.4
+      ],
+      "volume_cm3": 72.52,
+      "est_petg_g": 92.1,
+      "left_stl": "02_wings_3dprint_R5/stl/left/M1_左侧装甲边框.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/M1_右侧装甲边框.stl"
+    },
+    "M2A_右侧装甲内条": {
+      "bed_size_mm": [
+        51.95,
+        265.0,
+        2.4
+      ],
+      "volume_cm3": 32.23,
+      "est_petg_g": 40.9,
+      "left_stl": "02_wings_3dprint_R5/stl/left/M2A_左侧装甲内条.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/M2A_右侧装甲内条.stl"
+    },
+    "M2B_右侧装甲外条": {
+      "bed_size_mm": [
+        54.83,
+        265.0,
+        2.4
+      ],
+      "volume_cm3": 34.17,
+      "est_petg_g": 43.4,
+      "left_stl": "02_wings_3dprint_R5/stl/left/M2B_左侧装甲外条.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/M2B_右侧装甲外条.stl"
+    },
+    "M3_右侧装甲边框": {
+      "bed_size_mm": [
+        203.86,
+        265.0,
+        2.4
+      ],
+      "volume_cm3": 81.04,
+      "est_petg_g": 102.9,
+      "left_stl": "02_wings_3dprint_R5/stl/left/M3_左侧装甲边框.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/M3_右侧装甲边框.stl"
+    },
+    "M4_右侧装甲边框": {
+      "bed_size_mm": [
+        226.18,
+        294.62,
+        2.4
+      ],
+      "volume_cm3": 95.18,
+      "est_petg_g": 120.9,
+      "left_stl": "02_wings_3dprint_R5/stl/left/M4_左侧装甲边框.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/M4_右侧装甲边框.stl"
+    },
+    "D_up1_右侧上窗导光板": {
+      "bed_size_mm": [
+        53.98,
+        194.1,
+        1.2
+      ],
+      "volume_cm3": 11.64,
+      "est_petg_g": 14.8,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_up1_左侧上窗导光板.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_up1_右侧上窗导光板.stl"
+    },
+    "D_up2_右侧上窗导光板": {
+      "bed_size_mm": [
+        122.64,
+        180.53,
+        1.2
+      ],
+      "volume_cm3": 12.56,
+      "est_petg_g": 16.0,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_up2_左侧上窗导光板.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_up2_右侧上窗导光板.stl"
+    },
+    "D_lo1_右侧下窗导光板": {
+      "bed_size_mm": [
+        53.67,
+        223.52,
+        1.2
+      ],
+      "volume_cm3": 13.27,
+      "est_petg_g": 16.9,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_lo1_左侧下窗导光板.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_lo1_右侧下窗导光板.stl"
+    },
+    "D_lo2_右侧下窗导光板": {
+      "bed_size_mm": [
+        54.68,
+        203.7,
+        1.2
+      ],
+      "volume_cm3": 12.97,
+      "est_petg_g": 16.5,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_lo2_左侧下窗导光板.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_lo2_右侧下窗导光板.stl"
+    },
+    "D_lo3_右侧下窗导光板": {
+      "bed_size_mm": [
+        55.44,
+        179.8,
+        1.2
+      ],
+      "volume_cm3": 10.95,
+      "est_petg_g": 13.9,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_lo3_左侧下窗导光板.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_lo3_右侧下窗导光板.stl"
+    },
+    "D_fin1_右侧前锋灯条": {
+      "bed_size_mm": [
+        13.7,
+        239.3,
+        1.6
+      ],
+      "volume_cm3": 5.25,
+      "est_petg_g": 6.7,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_fin1_左侧前锋灯条.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_fin1_右侧前锋灯条.stl"
+    },
+    "D_fin2_右侧前锋灯条": {
+      "bed_size_mm": [
+        13.7,
+        244.6,
+        1.6
+      ],
+      "volume_cm3": 5.36,
+      "est_petg_g": 6.8,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_fin2_左侧前锋灯条.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_fin2_右侧前锋灯条.stl"
+    },
+    "D_fin3_右侧前锋灯条": {
+      "bed_size_mm": [
+        13.7,
+        244.6,
+        1.6
+      ],
+      "volume_cm3": 5.36,
+      "est_petg_g": 6.8,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_fin3_左侧前锋灯条.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_fin3_右侧前锋灯条.stl"
+    },
+    "D_fin4_右侧前锋灯条": {
+      "bed_size_mm": [
+        13.7,
+        239.3,
+        1.6
+      ],
+      "volume_cm3": 5.25,
+      "est_petg_g": 6.7,
+      "left_stl": "02_wings_3dprint_R5/stl/left/D_fin4_左侧前锋灯条.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/D_fin4_右侧前锋灯条.stl"
+    },
+    "B0_rear_右侧后脚包壳": {
+      "bed_size_mm": [
+        121.82,
+        156.3,
+        34.0
+      ],
+      "volume_cm3": 242.99,
+      "est_petg_g": 308.6,
+      "left_stl": "02_wings_3dprint_R5/stl/left/B0_rear_左侧后脚包壳.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/B0_rear_右侧后脚包壳.stl"
+    },
+    "B0_backcap_右侧底梁尾盖": {
+      "bed_size_mm": [
+        67.5,
+        27.0,
+        25.5
+      ],
+      "volume_cm3": 18.11,
+      "est_petg_g": 23.0,
+      "left_stl": "02_wings_3dprint_R5/stl/left/B0_backcap_左侧底梁尾盖.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/B0_backcap_右侧底梁尾盖.stl"
+    },
+    "B0_rail1_右侧底梁前段1": {
+      "bed_size_mm": [
+        183.5,
+        27.0,
+        25.5
+      ],
+      "volume_cm3": 50.11,
+      "est_petg_g": 63.6,
+      "left_stl": "02_wings_3dprint_R5/stl/left/B0_rail1_左侧底梁前段1.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/B0_rail1_右侧底梁前段1.stl"
+    },
+    "B0_rail2_右侧底梁前段2": {
+      "bed_size_mm": [
+        183.8,
+        27.0,
+        25.5
+      ],
+      "volume_cm3": 48.72,
+      "est_petg_g": 61.9,
+      "left_stl": "02_wings_3dprint_R5/stl/left/B0_rail2_左侧底梁前段2.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/B0_rail2_右侧底梁前段2.stl"
+    },
+    "S_diag_右侧斜撑护套": {
+      "bed_size_mm": [
+        27.6,
+        125.96,
+        25.5
+      ],
+      "volume_cm3": 34.49,
+      "est_petg_g": 43.8,
+      "left_stl": "02_wings_3dprint_R5/stl/left/S_diag_左侧斜撑护套.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/S_diag_右侧斜撑护套.stl"
+    },
+    "A0_arm_右侧顶臂护套": {
+      "bed_size_mm": [
+        172.0,
+        27.0,
+        25.5
+      ],
+      "volume_cm3": 47.47,
+      "est_petg_g": 60.3,
+      "left_stl": "02_wings_3dprint_R5/stl/left/A0_arm_左侧顶臂护套.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/A0_arm_右侧顶臂护套.stl"
+    },
+    "Plug_M5_螺孔封盖": {
+      "bed_size_mm": [
+        10.1,
+        10.1,
+        4.0
+      ],
+      "volume_cm3": 0.3,
+      "est_petg_g": 0.4,
+      "left_stl": "02_wings_3dprint_R5/stl/left/Plug_M5_螺孔封盖.stl",
+      "right_stl": "02_wings_3dprint_R5/stl/right/Plug_M5_螺孔封盖.stl"
+    }
+  },
+  "interference_mm3": {
+    "R1_右侧背壳": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "R2_右侧背壳": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "R3_右侧背壳": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "R4_右侧背壳": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "R5_右侧背壳": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "F1_右侧灯箱": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "F2_右侧灯箱": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "F3_右侧灯箱": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "F4_右侧灯箱": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "F5_右侧灯箱": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "M1_右侧装甲边框": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "M2A_右侧装甲内条": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "M2B_右侧装甲外条": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "M3_右侧装甲边框": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "M4_右侧装甲边框": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_up1_右侧上窗导光板": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_up2_右侧上窗导光板": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_lo1_右侧下窗导光板": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_lo2_右侧下窗导光板": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_lo3_右侧下窗导光板": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_fin1_右侧前锋灯条": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_fin2_右侧前锋灯条": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_fin3_右侧前锋灯条": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "D_fin4_右侧前锋灯条": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "B0_rear_右侧后脚包壳": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "B0_backcap_右侧底梁尾盖": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "B0_rail1_右侧底梁前段1": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "B0_rail2_右侧底梁前段2": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "S_diag_右侧斜撑护套": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "A0_arm_右侧顶臂护套": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    },
+    "Plug_M5_螺孔封盖": {
+      "right_vs_v43_alu": 0.0,
+      "right_vs_controller": 0.0,
+      "right_vs_marquee": 0.0,
+      "left_vs_v43_alu": 0.0,
+      "left_vs_controller": 0.0,
+      "left_vs_marquee": 0.0
+    }
+  },
+  "max_pairwise_overlap_mm3": 0.0
+}

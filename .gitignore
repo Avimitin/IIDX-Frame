@@ -10,3 +10,6 @@ __pycache__/
 ~*
 .DS_Store
 *.log
+
+# offshape 本地审阅队列与鉴权会话状态（包含本地 token 与 rev 缓存）
+.offshape/
